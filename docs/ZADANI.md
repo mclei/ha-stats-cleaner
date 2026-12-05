@@ -40,7 +40,8 @@ Doména `stats_cleaner`. Integrace se nastavuje přes UI (config flow, `single_c
 
 ### 2.2 Tlačítko Konfigurovat (options flow)
 *Nastavení → Zařízení a služby → Stats Cleaner → Konfigurovat* jen ukáže odkaz na panel s grafem (options flow
-skončí hned `abort` s odkazem). Integrace nemá co nastavovat. Dřívější dvoukrokový průvodce mazáním (do 0.4.1)
+= formulář bez polí s odkazem v popisu; `abort` nejde, hassfest vyžaduje v `strings.json` sekci `options.step`).
+Integrace nemá co nastavovat. Dřívější dvoukrokový průvodce mazáním (do 0.4.1)
 byl odstraněn v 0.5.0: panel umí všechno, co uměl, a víc senzorů najednou smaže akce.
 
 ### 2.3 Akce `stats_cleaner.delete_range` (automatizace, skripty)

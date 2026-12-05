@@ -11,8 +11,11 @@
     }
   },
   "options": {
-    "abort": {
-      "open_panel": "Stats Cleaner se ovládá v panelu s grafem: **[otevřít panel s grafem]({panel_url})**.\n\nV něm vybereš senzor, myší označíš úsek v grafu, zobrazíš náhled a data smažeš. Najdeš tam i zálohy smazaných dat a jejich obnovu. Panel je také na adrese {panel_url} (např. jako záložka v prohlížeči nebo tlačítko na dashboardu s akcí Navigovat)."
+    "step": {
+      "init": {
+        "title": "Stats Cleaner",
+        "description": "Stats Cleaner se ovládá v panelu s grafem: **[otevřít panel s grafem]({panel_url})**.\n\nV něm vybereš senzor, myší označíš úsek v grafu, zobrazíš náhled a data smažeš. Najdeš tam i zálohy smazaných dat a jejich obnovu. Panel je také na adrese {panel_url} (např. jako záložka v prohlížeči nebo tlačítko na dashboardu s akcí Navigovat)."
+      }
     }
   },
   "services": {

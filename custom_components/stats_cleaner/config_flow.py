@@ -48,7 +48,13 @@ class StatsCleanerOptionsFlow(OptionsFlow):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Nothing to configure: point to the panel."""
-        return self.async_abort(
-            reason="open_panel", description_placeholders={"panel_url": PANEL_URL}
+        """Nothing to configure: a form without fields that links to the panel.
+
+        A form rather than an abort, because hassfest requires options.step in
+        strings.json once the integration has an options flow.
+        """
+        if user_input is not None:
+            return self.async_create_entry(data={})
+        return self.async_show_form(
+            step_id="init", description_placeholders={"panel_url": PANEL_URL}
         )

@@ -11,8 +11,11 @@
     }
   },
   "options": {
-    "abort": {
-      "open_panel": "Stats Cleaner is used from the chart panel: **[open the chart panel]({panel_url})**.\n\nThere you pick a sensor, select the range in the chart, preview and delete the data, and restore backups of deleted data. The panel is also at {panel_url} (e.g. as a bookmark or a dashboard button with the action Navigate)."
+    "step": {
+      "init": {
+        "title": "Stats Cleaner",
+        "description": "Stats Cleaner is used from the chart panel: **[open the chart panel]({panel_url})**.\n\nThere you pick a sensor, select the range in the chart, preview and delete the data, and restore backups of deleted data. The panel is also at {panel_url} (e.g. as a bookmark or a dashboard button with the action Navigate)."
+      }
     }
   },
   "services": {

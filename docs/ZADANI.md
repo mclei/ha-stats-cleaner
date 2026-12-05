@@ -136,7 +136,8 @@ tests/
   test_cleaner.py  – 55 testů mazání, zálohy a obnovy, mezí, timeoutu a oprávnění akcí proti skutečné SQLite DB se schématem recorderu
   ha_stubs.py      – náhrada HA (recorder fronta ve vlákně, session_scope, dt_util) a mini SQLAlchemy
   ui/              – test panelu v headless Chromiu proti napodobenému hass (mock.html, run_panel_demo.py)
-docs/ZADANI.md, docs/panel-nahled.png
+docs/ZADANI.md, docs/panel-preview.png (EN, README.md), docs/panel-nahled.png (CS, README.cs.md)
+  – screenshoty generuje tests/ui/docs_screenshots.py
 custom_components/stats_cleaner/brand/icon.png, icon@2x.png – ikona pro Marketplace
 .github/workflows/ – validate (hacs/action), hassfest, tests (pytest, py_compile, node --check)
 hacs.json, README.md (anglicky, zobrazuje ho Marketplace), README.cs.md, CLAUDE.md

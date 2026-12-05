@@ -17,6 +17,7 @@ Přečti si ho před jakoukoli změnou.**
 ```bash
 python3 -m pytest -q                                   # testy mazání (bez HA a SQLAlchemy)
 python3 tests/ui/run_panel_demo.py [--chrome PATH]     # test panelu v headless Chromiu (Playwright), screenshoty v tests/ui/out/
+python3 tests/ui/docs_screenshots.py [--chrome PATH]   # screenshoty do README (docs/panel-preview.png EN, docs/panel-nahled.png CS)
 python3 -m py_compile custom_components/stats_cleaner/*.py
 node --check custom_components/stats_cleaner/www/stats-cleaner-panel.js
 ```

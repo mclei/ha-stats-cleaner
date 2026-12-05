@@ -2,7 +2,7 @@
 
 **English** | [Česky](README.cs.md)
 
-![Stats Cleaner panel](https://raw.githubusercontent.com/mclei/ha-stats-cleaner/main/docs/panel-nahled.png)
+![Stats Cleaner panel](https://raw.githubusercontent.com/mclei/ha-stats-cleaner/main/docs/panel-preview.png)
 
 A custom integration that deletes bad sensor data for a time range: state history and short- and long-term
 statistics. Useful when a sensor reported nonsense for a while (temperature, wind, humidity…) and the bad

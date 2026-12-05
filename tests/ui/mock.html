@@ -16,10 +16,17 @@ for(let t=now-40*24*HOUR;t<now;t+=HOUR){
 for(const r of rows){ const age=(now-r.start)/HOUR; if(age>62&&age<72){ r.max=140+age; r.mean=40; } if(age>100&&age<104){r.min=-50;r.mean=-20;} }
 let states=[]; for(let t=now-9*24*HOUR;t<now;t+=10*60e3){ const r=rows.find(r=>r.start<=t&&r.end>t); states.push({s:String((r.mean+ (Math.random()-.5)).toFixed(1)),lu:t/1000}); }
 window.calls=[]; let backups=[];
-window.hass={language:'cs',locale:{language:'cs'},
- states:{'sensor.wind':{entity_id:'sensor.wind',state:'4.2',attributes:{friendly_name:'Rychlost větru',unit_of_measurement:'m/s',state_class:'measurement'}},
-  'sensor.temp':{entity_id:'sensor.temp',state:'2.1',attributes:{friendly_name:'Venkovní teplota',unit_of_measurement:'°C',state_class:'measurement'}},
-  'sensor.energy':{entity_id:'sensor.energy',state:'1200',attributes:{friendly_name:'Elektroměr',unit_of_measurement:'kWh',state_class:'total_increasing'}}},
+const Q=new URLSearchParams(location.search), LANG=Q.get('lang')||'cs';
+const NAMES=LANG==='en'?{wind:'Wind speed',temp:'Outdoor temperature',energy:'Electricity meter'}
+                       :{wind:'Rychlost větru',temp:'Venkovní teplota',energy:'Elektroměr'};
+if(Q.get('seed')){ // one older backup, for documentation screenshots
+  const s=now-30*24*HOUR; backups.push({name:new Date(now-26*24*HOUR).toISOString().replace(/[-:]/g,'').slice(0,15).replace('T','-')+'_sensor.temp.jsonl.gz',
+    created:new Date(now-26*24*HOUR).toISOString(),ids:['sensor.temp'],start_time:new Date(s).toISOString(),end_time:new Date(s+6*HOUR).toISOString(),
+    counts:{'sensor.temp':{statistics:6,statistics_short_term:72,states:36}},size:4321,rows:[],states:[]}); }
+window.hass={language:LANG,locale:{language:LANG},
+ states:{'sensor.wind':{entity_id:'sensor.wind',state:'4.2',attributes:{friendly_name:NAMES.wind,unit_of_measurement:'m/s',state_class:'measurement'}},
+  'sensor.temp':{entity_id:'sensor.temp',state:'2.1',attributes:{friendly_name:NAMES.temp,unit_of_measurement:'°C',state_class:'measurement'}},
+  'sensor.energy':{entity_id:'sensor.energy',state:'1200',attributes:{friendly_name:NAMES.energy,unit_of_measurement:'kWh',state_class:'total_increasing'}}},
  async callWS(m){ calls.push(m);
   if(m.type==='recorder/statistics_during_period'){ const a=Date.parse(m.start_time),b=Date.parse(m.end_time);
     if(m.period==='5minute') return {}; return {[m.statistic_ids[0]]: rows.filter(r=>r.start>=a&&r.start<b)}; }

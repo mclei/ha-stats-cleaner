@@ -34,6 +34,8 @@ node --check custom_components/stats_cleaner/www/stats-cleaner-panel.js
 - Panel, WS příkazy ani akce (`delete_range`, `restore_backup`) nesmí být dostupné ne-administrátorům.
 - Panel zůstává čistý JS bez build kroku a bez externích závislostí, aby šel instalovat přes Marketplace (dříve HACS) tak, jak je.
 - Při změně verze aktualizovat `manifest.json` `version` a `VERSION` v `panel.py` (cache-busting URL panelu).
+- Novou verzi vybrat podle tagů na GitHubu (`git fetch --tags && git tag`), ne jen podle manifestu: tag releasu musí
+  být stejný jako `version` v manifestu (vyžaduje to Marketplace).
 
 ## Kde co je
 - `cleaner.py` – logika mazání a obnovy (jediné místo s SQL).

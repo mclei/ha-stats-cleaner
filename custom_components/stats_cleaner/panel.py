@@ -24,7 +24,7 @@ from .const import DOMAIN, PANEL_URL_PATH
 
 STATIC_URL = f"/{DOMAIN}_static"
 WEBCOMPONENT = "stats-cleaner-panel"
-VERSION = "0.5.0"
+VERSION = "0.5.2"
 
 
 async def async_setup_static_and_ws(hass: HomeAssistant) -> None:

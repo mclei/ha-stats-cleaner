@@ -18,6 +18,7 @@ platný rozsah. Musí se smazat **přesně to, co má, a nic jiného**.
 Doména `stats_cleaner`. Integrace se nastavuje přes UI (config flow, `single_config_entry`) a umí tři věci:
 
 ### 2.1 Panel s grafem (hlavní UI)
+- Nahoře krátký odstavec, k čemu panel slouží a jak se používá (cs/en, od 0.5.2).
 - Adresa `/stats-cleaner`, jen pro administrátory (`require_admin`). Od 0.4.1 **bez položky v postranním menu**
   (registrace bez `sidebar_title` / `sidebar_icon`), protože jde o nástroj pro občasné použití. Otevírá se odkazem
   z tlačítka *Konfigurovat* u integrace, přímou adresou nebo tlačítkem na dashboardu (akce *Navigovat*).

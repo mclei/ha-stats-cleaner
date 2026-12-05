@@ -15,6 +15,11 @@ const STORAGE_KEY = "stats-cleaner-entity";
 
 const TEXTS = {
   cs: {
+    intro:
+      "Stats Cleaner maže vadná data senzoru za vybraný úsek: historii stavů i krátkodobé a dlouhodobé statistiky. " +
+      "Hodí se, když čidlo nějakou dobu měřilo nesmysly, které kazí grafy a min/max. Vyber senzor, v grafu myší označ úsek, " +
+      "případně zadej meze, aby se smazaly jen hodnoty mimo platný rozsah, a podívej se na náhled. " +
+      "Smazané řádky se nejdřív uloží do zálohy, ze které je jde ještě {days} dní vrátit.",
     sensor: "Senzor",
     sensorPh: "Začni psát název nebo entity_id…",
     view: "Zobrazit",
@@ -79,6 +84,11 @@ const TEXTS = {
     bConflicts: "přeskočeno (čas už je obsazený)",
   },
   en: {
+    intro:
+      "Stats Cleaner deletes bad sensor data in a selected range: state history as well as short- and long-term statistics. " +
+      "Use it when a sensor reported nonsense for a while that spoils your graphs and min/max. Pick a sensor, drag across " +
+      "the chart to select the range, optionally set thresholds to delete only values outside the valid range, and check the preview. " +
+      "The deleted rows are saved to a backup first, which you can restore for {days} days.",
     sensor: "Sensor",
     sensorPh: "Start typing a name or entity_id…",
     view: "Show",
@@ -294,6 +304,7 @@ class StatsCleanerPanel extends HTMLElement {
         .msg td.n { text-align:right; font-variant-numeric:tabular-nums; font-weight:500; }
         .confirmq { font-weight:500; color:var(--error-color, #db4437); }
         .hint { font-size:13px; color:var(--secondary-text-color); }
+        .intro { margin:0; font-size:14px; line-height:1.55; color:var(--secondary-text-color); }
         .blist { overflow-x:auto; margin-top:8px; }
         .blist table { border-collapse:collapse; width:100%; font-size:14px; }
         .blist th { text-align:left; font-weight:500; color:var(--secondary-text-color); font-size:12px; padding:6px 10px 6px 0;
@@ -305,6 +316,7 @@ class StatsCleanerPanel extends HTMLElement {
       </style>
       <div class="toolbar"><ha-menu-button id="menu"></ha-menu-button><div class="title">Stats Cleaner</div></div>
       <div class="content">
+        <p class="intro" id="intro"></p>
         <div class="card">
           <div class="row">
             <label class="f grow">${t("sensor")}
@@ -364,7 +376,7 @@ class StatsCleanerPanel extends HTMLElement {
     this.$ = {};
     for (const id of ["menu", "entity", "entities", "quick", "vfrom", "vto", "load", "zoomsel", "zoomout",
       "chartBox", "canvas", "overlay", "legend", "resinfo", "sfrom", "sto", "below", "above",
-      "incStats", "incStates", "actions", "msg", "bhint", "blist", "bmsg"]) this.$[id] = $(id);
+      "incStats", "incStates", "actions", "msg", "bhint", "blist", "bmsg", "intro"]) this.$[id] = $(id);
     this._menu = this.$.menu;
     this._menu.hass = this._hass;
     this._menu.narrow = this._narrow;
@@ -431,6 +443,7 @@ class StatsCleanerPanel extends HTMLElement {
     this._ro.observe(this.$.chartBox);
     this._renderLegend();
     this._renderActions();
+    this._renderBackups(); // fills the intro and the backup card before the list arrives
     this._loadBackups();
 
     let saved = "";
@@ -1147,6 +1160,7 @@ class StatsCleanerPanel extends HTMLElement {
   _renderBackups() {
     const s = this._s;
     this.$.bhint.textContent = this._t("bHint", { days: s.retention });
+    this.$.intro.textContent = this._t("intro", { days: s.retention });
     const box = this.$.blist;
     box.replaceChildren();
     if (!s.backups.length) {

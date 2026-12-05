@@ -1,0 +1,121 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Stats Cleaner",
+        "description": "Přidá do postranního menu panel Stats Cleaner s grafem, průvodce (tlačítko Konfigurovat u této integrace) a akci stats_cleaner.delete_range pro mazání historie a statistik za časový úsek."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Stats Cleaner už je nastavený."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Smazat data za období",
+        "description": "Vyber senzory a období. Bez mezí se smaže vše v období. S mezemi se smažou jen hodnoty mimo platný rozsah. V dalším kroku uvidíš, co se smaže.\n\n{summary}",
+        "data": {
+          "entity_id": "Senzory",
+          "start_time": "Od",
+          "end_time": "Do",
+          "delete_above": "Smazat hodnoty nad",
+          "delete_below": "Smazat hodnoty pod",
+          "include_statistics": "Statistiky",
+          "include_states": "Historie"
+        },
+        "data_description": {
+          "entity_id": "Senzory, jejichž data se mají smazat.",
+          "start_time": "Začátek období (včetně).",
+          "end_time": "Konec období (bez něj).",
+          "delete_above": "Nepovinné. Smažou se jen hodnoty větší než tato.",
+          "delete_below": "Nepovinné. Smažou se jen hodnoty menší než tato.",
+          "include_statistics": "Smazat krátkodobé a dlouhodobé statistiky (grafy, min/max).",
+          "include_states": "Smazat historii stavů (posledních pár dní, které drží recorder)."
+        }
+      },
+      "confirm": {
+        "title": "Potvrzení smazání",
+        "description": "**Období:** {period}  \n**Filtr:** {filter}\n\nPočet řádků ke smazání (dlouhodobé statistiky / krátkodobé statistiky / historie) a nejnižší a nejvyšší hodnota v období:\n\n{summary}\n\nSmazané řádky se nejdřív uloží do zálohy (drží se 30 dní), kterou jde obnovit v panelu Stats Cleaner.",
+        "data": {
+          "confirm": "Ano, smazat data"
+        }
+      }
+    },
+    "error": {
+      "invalid_datetime": "Neplatné datum a čas.",
+      "end_before_start": "Konec musí být později než začátek.",
+      "nothing_selected": "Zapni statistiky, historii nebo obojí.",
+      "sum_statistic": "{entity} má součtové statistiky (energie, měřák). Smazáním hodin by se rozbil průběžný součet, proto to průvodce nedovolí. Použij Nástroje pro vývojáře → Statistiky → upravit.",
+      "recorder_error": "Recorder úlohu nedokončil. Podívej se do logu.",
+      "thresholds_inverted": "„Smazat hodnoty pod“ musí být menší než „Smazat hodnoty nad“, jinak by se smazalo všechno v období.",
+      "nothing_found": "S tímto nastavením v období není co smazat.",
+      "not_confirmed": "Pro smazání zaškrtni potvrzení."
+    },
+    "abort": {
+      "done": "Hotovo. Smazané řádky (dlouhodobé statistiky / krátkodobé statistiky / historie):\n\n{summary}\n\nZáloha smazaných řádků: `{backup}` (drží se 30 dní). Obnovit ji jde v panelu Stats Cleaner nebo akcí stats_cleaner.restore_backup."
+    }
+  },
+  "services": {
+    "delete_range": {
+      "name": "Smazat data za časový úsek",
+      "description": "Smaže historii stavů a krátkodobé i dlouhodobé statistiky vybraných senzorů za zvolený úsek, volitelně jen hodnoty mimo platný rozsah. Smazané řádky se nejdřív uloží do zálohy (config/stats_cleaner_backups, drží se 30 dní).",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "Senzory, jejichž data se mají smazat."
+        },
+        "statistic_id": {
+          "name": "ID statistik",
+          "description": "Externí statistiky bez entity (např. sensor:importovana_teplota)."
+        },
+        "start_time": {
+          "name": "Od",
+          "description": "Začátek úseku (včetně), v časovém pásmu Home Assistantu."
+        },
+        "end_time": {
+          "name": "Do",
+          "description": "Konec úseku (bez něj)."
+        },
+        "delete_above": {
+          "name": "Smazat hodnoty nad",
+          "description": "Smaže jen hodnoty větší než tato. Spolu s „Smazat hodnoty pod“ se smaže vše mimo rozsah."
+        },
+        "delete_below": {
+          "name": "Smazat hodnoty pod",
+          "description": "Smaže jen hodnoty menší než tato."
+        },
+        "include_states": {
+          "name": "Včetně historie",
+          "description": "Smazat i historii stavů (posledních pár dní, které drží recorder)."
+        },
+        "include_statistics": {
+          "name": "Včetně statistik",
+          "description": "Smazat krátkodobé a dlouhodobé statistiky."
+        },
+        "allow_sum": {
+          "name": "Povolit součtové statistiky",
+          "description": "Povolí mazání statistik total / total_increasing (energie, měřáky). Smazáním hodin se tam rozbije průběžný součet."
+        },
+        "dry_run": {
+          "name": "Jen zkusit",
+          "description": "Jen spočítá, co by se smazalo, nic nemění."
+        }
+      }
+    },
+    "restore_backup": {
+      "name": "Obnovit smazaná data",
+      "description": "Vrátí zpět řádky uložené v záloze Stats Cleaneru. Řádky, jejichž čas je mezitím znovu obsazený (např. přepočítaná hodina), se přeskočí.",
+      "fields": {
+        "backup": {
+          "name": "Záloha",
+          "description": "Název souboru ve složce config/stats_cleaner_backups, jak ho vrátí delete_range nebo ukáže panel."
+        },
+        "dry_run": {
+          "name": "Jen náhled",
+          "description": "Jen spočítá, co by se obnovilo, nic nezmění."
+        }
+      }
+    }
+  }
+}

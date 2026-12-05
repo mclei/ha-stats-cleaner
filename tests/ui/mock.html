@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+ html{--primary-color:#03a9f4;--accent-color:#ff9800;--error-color:#db4437;--primary-background-color:#fafafa;
+  --card-background-color:#fff;--primary-text-color:#212121;--secondary-text-color:#727272;--divider-color:rgba(0,0,0,.12);
+  --app-header-background-color:#03a9f4;--app-header-text-color:#fff}
+ body{margin:0}
+</style></head><body>
+<script>
+const HOUR=3600e3, now=Math.ceil(Date.now()/HOUR)*HOUR;
+let rows=[];
+for(let t=now-40*24*HOUR;t<now;t+=HOUR){
+  const base=4+3*Math.sin(t/HOUR/24*2*Math.PI)+Math.sin(t/HOUR/7);
+  rows.push({start:t,end:t+HOUR,mean:+base.toFixed(2),min:+(base-1.2).toFixed(2),max:+(base+1.8).toFixed(2)});
+}
+// broken anemometer: spikes 3 days ago for 10 hours
+for(const r of rows){ const age=(now-r.start)/HOUR; if(age>62&&age<72){ r.max=140+age; r.mean=40; } if(age>100&&age<104){r.min=-50;r.mean=-20;} }
+let states=[]; for(let t=now-9*24*HOUR;t<now;t+=10*60e3){ const r=rows.find(r=>r.start<=t&&r.end>t); states.push({s:String((r.mean+ (Math.random()-.5)).toFixed(1)),lu:t/1000}); }
+window.calls=[]; let backups=[];
+window.hass={language:'cs',locale:{language:'cs'},
+ states:{'sensor.wind':{entity_id:'sensor.wind',state:'4.2',attributes:{friendly_name:'Rychlost větru',unit_of_measurement:'m/s',state_class:'measurement'}},
+  'sensor.temp':{entity_id:'sensor.temp',state:'2.1',attributes:{friendly_name:'Venkovní teplota',unit_of_measurement:'°C',state_class:'measurement'}},
+  'sensor.energy':{entity_id:'sensor.energy',state:'1200',attributes:{friendly_name:'Elektroměr',unit_of_measurement:'kWh',state_class:'total_increasing'}}},
+ async callWS(m){ calls.push(m);
+  if(m.type==='recorder/statistics_during_period'){ const a=Date.parse(m.start_time),b=Date.parse(m.end_time);
+    if(m.period==='5minute') return {}; return {[m.statistic_ids[0]]: rows.filter(r=>r.start>=a&&r.start<b)}; }
+  if(m.type==='history/history_during_period'){ const a=Date.parse(m.start_time),b=Date.parse(m.end_time); return {[m.entity_ids[0]]:states.filter(p=>p.lu*1000>=a&&p.lu*1000<b)}; }
+  if(m.type==='stats_cleaner/run'){ if(m.statistic_id==='sensor.energy'){ const e=new Error('sum'); e.code='sum_statistic'; throw e;}
+    const a=Date.parse(m.start_time)/1000,b=Date.parse(m.end_time)/1000;
+    const match=r=>(r.start/1000>a-3600&&r.start/1000<b)&&((m.delete_above==null&&m.delete_below==null)||(m.delete_above!=null&&r.max>m.delete_above)||(m.delete_below!=null&&r.min<m.delete_below));
+    const sel=rows.filter(match); const smatch=p=>p.lu>=a&&p.lu<b&&((m.delete_above==null&&m.delete_below==null)||(m.delete_above!=null&&+p.s>m.delete_above)||(m.delete_below!=null&&+p.s<m.delete_below));
+    const st=states.filter(smatch);
+    const res={statistics:sel.length,statistics_short_term:0,states:st.length};
+    if(m.dry_run){ const inr=rows.filter(r=>r.start/1000>a-3600&&r.start/1000<b); res.range_min=Math.min(...inr.map(r=>r.min)); res.range_max=Math.max(...inr.map(r=>r.max)); }
+    else { rows=rows.filter(r=>!match(r)); states=states.filter(p=>!smatch(p));
+      const name=new Date().toISOString().replace(/[-:]/g,'').slice(0,15).replace('T','-')+'_'+m.statistic_id+'.jsonl.gz';
+      backups.unshift({name,created:new Date().toISOString(),ids:[m.statistic_id],start_time:m.start_time,end_time:m.end_time,
+        counts:{[m.statistic_id]:{statistics:sel.length,states:st.length}},size:1234,rows:sel,states:st});
+      res.backup=name; }
+    return {[m.statistic_id]:res}; }
+  if(m.type==='stats_cleaner/backups') return {retention_days:30,backups:backups.map(({rows,states,...b})=>b)};
+  if(m.type==='stats_cleaner/restore'){ const b=backups.find(x=>x.name===m.backup); if(!b) throw new Error('Backup not found');
+    const free=b.rows.filter(r=>!rows.some(x=>x.start===r.start)); const sfree=b.states.filter(p=>!states.some(x=>x.lu===p.lu));
+    if(!m.dry_run){ rows=rows.concat(free).sort((x,y)=>x.start-y.start); states=states.concat(sfree).sort((x,y)=>x.lu-y.lu); }
+    return {[b.ids[0]]:{statistics:free.length,statistics_short_term:0,states:sfree.length,conflicts:b.rows.length-free.length+b.states.length-sfree.length}}; }
+  throw new Error('unknown '+m.type);
+ }};
+</script>
+<script type="module">
+ import '/www/stats-cleaner-panel.js';
+ const p=document.createElement('stats-cleaner-panel'); p.narrow=false; p.hass=hass; document.body.appendChild(p); window.panel=p;
+</script></body></html>

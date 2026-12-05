@@ -1,0 +1,61 @@
+delete_range:
+  fields:
+    entity_id:
+      example: sensor.wind_speed
+      selector:
+        entity:
+          multiple: true
+    statistic_id:
+      example: "sensor:external_temperature"
+      selector:
+        text:
+          multiple: true
+    start_time:
+      required: true
+      example: "2026-11-20 00:00:00"
+      selector:
+        datetime:
+    end_time:
+      required: true
+      example: "2026-11-23 00:00:00"
+      selector:
+        datetime:
+    delete_above:
+      example: 60
+      selector:
+        number:
+          mode: box
+          step: any
+    delete_below:
+      example: -40
+      selector:
+        number:
+          mode: box
+          step: any
+    include_states:
+      default: true
+      selector:
+        boolean:
+    include_statistics:
+      default: true
+      selector:
+        boolean:
+    allow_sum:
+      default: false
+      selector:
+        boolean:
+    dry_run:
+      default: false
+      selector:
+        boolean:
+restore_backup:
+  fields:
+    backup:
+      required: true
+      example: "20261205-171500_sensor.wind_speed.jsonl.gz"
+      selector:
+        text:
+    dry_run:
+      default: false
+      selector:
+        boolean:

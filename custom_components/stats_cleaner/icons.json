@@ -1,0 +1,10 @@
+{
+  "services": {
+    "delete_range": {
+      "service": "mdi:chart-line-variant"
+    },
+    "restore_backup": {
+      "service": "mdi:backup-restore"
+    }
+  }
+}

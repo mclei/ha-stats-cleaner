@@ -32,7 +32,7 @@ from homeassistant.helpers.selector import (
 from homeassistant.util import dt as dt_util
 
 from .cleaner import SumStatisticError, async_delete_range
-from .const import DOMAIN
+from .const import DOMAIN, PANEL_URL
 
 CONF_ENTITY_ID = "entity_id"
 CONF_START = "start_time"
@@ -101,7 +101,7 @@ class StatsCleanerOptionsFlow(OptionsFlow):
     ) -> ConfigFlowResult:
         """Step 1: sensors, time range and thresholds."""
         errors: dict[str, str] = {}
-        placeholders = {"summary": "", "entity": ""}
+        placeholders = {"summary": "", "entity": "", "panel_url": PANEL_URL}
 
         if user_input is not None:
             self._input = user_input
@@ -178,6 +178,7 @@ class StatsCleanerOptionsFlow(OptionsFlow):
                         description_placeholders={
                             "summary": self._summary(result, False),
                             "backup": backup or "–",
+                            "panel_url": PANEL_URL,
                         },
                     )
 
@@ -186,6 +187,7 @@ class StatsCleanerOptionsFlow(OptionsFlow):
             data_schema=CONFIRM_SCHEMA,
             errors=errors,
             description_placeholders={
+                "panel_url": PANEL_URL,
                 "period": self._period(),
                 "filter": self._filter(),
                 "summary": self._summary(self._preview, True),

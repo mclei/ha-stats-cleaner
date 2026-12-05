@@ -17,8 +17,10 @@ platný rozsah. Musí se smazat **přesně to, co má, a nic jiného**.
 
 Doména `stats_cleaner`. Integrace se nastavuje přes UI (config flow, `single_config_entry`) a umí tři věci:
 
-### 2.1 Panel s grafem v postranním menu (hlavní UI)
-- Položka **Stats Cleaner** v sidebaru, jen pro administrátory (`require_admin`).
+### 2.1 Panel s grafem (hlavní UI)
+- Adresa `/stats-cleaner`, jen pro administrátory (`require_admin`). Od 0.4.1 **bez položky v postranním menu**
+  (registrace bez `sidebar_title` / `sidebar_icon`), protože jde o nástroj pro občasné použití. Otevírá se odkazem
+  z průvodce (krok 1, potvrzení i závěrečná zpráva), přímou adresou nebo tlačítkem na dashboardu (akce *Navigovat*).
 - **Výběr senzoru:** našeptávač z entit s `state_class` nebo číselnou hodnotou s jednotkou. Poslední senzor si panel pamatuje v `localStorage`.
 - **Období zobrazení:** rychlé volby 24 h / 7 dní / 30 dní / 1 rok, ruční Od/Do, *Přiblížit na výběr*, *Oddálit*.
 - **Graf (canvas, bez externích knihoven):**
@@ -218,3 +220,5 @@ Ověřuje se tedy logika a podmínky, ne chování konkrétní verze SQLAlchemy 
    (i v průvodci a panelu), timeout už nemůže skončit pozdějším commitem. Verze 0.3.1.
 8. Záloha smazaných dat a obnova (2026-12-05, verze 0.4.0): každé smazání nejdřív uloží mazané řádky do souboru,
    obnova v panelu a akcí `restore_backup`, retence 30 dní.
+9. Panel bez položky v postranním menu (2026-12-05, verze 0.4.1): nástroj je pro občasné použití, otevírá se
+   odkazem z průvodce nebo adresou `/stats-cleaner`. Ve skutečném HA ověřit, že se v menu opravdu neukáže.

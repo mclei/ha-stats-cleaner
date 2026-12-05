@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Stats Cleaner",
-        "description": "Adds the Stats Cleaner sidebar panel with a chart, a wizard (Configure button of this integration) and the action stats_cleaner.delete_range for deleting history and statistics in a time range."
+        "description": "Adds a chart panel (no sidebar item; open it from the wizard or at /stats-cleaner), a wizard (Configure button of this integration) and the actions stats_cleaner.delete_range and stats_cleaner.restore_backup for deleting history and statistics in a time range."
       }
     },
     "abort": {
@@ -14,7 +14,7 @@
     "step": {
       "init": {
         "title": "Delete data in a time range",
-        "description": "Choose sensors and a time range. Leave the thresholds empty to delete everything in the range, or fill them in to delete only values outside the valid range. The next step shows what would be deleted.\n\n{summary}",
+        "description": "Choose sensors and a time range. Leave the thresholds empty to delete everything in the range, or fill them in to delete only values outside the valid range. The next step shows what would be deleted.\n\nPrefer picking the range with the mouse? Open the [chart panel]({panel_url}).\n\n{summary}",
         "data": {
           "entity_id": "Sensors",
           "start_time": "From",
@@ -36,7 +36,7 @@
       },
       "confirm": {
         "title": "Confirm deletion",
-        "description": "**Period:** {period}  \n**Filter:** {filter}\n\nRows to delete (long-term statistics / short-term statistics / history) and the lowest and highest value in the period:\n\n{summary}\n\nThe deleted rows are saved to a backup file first (kept 30 days); you can restore it in the Stats Cleaner panel.",
+        "description": "**Period:** {period}  \n**Filter:** {filter}\n\nRows to delete (long-term statistics / short-term statistics / history) and the lowest and highest value in the period:\n\n{summary}\n\nThe deleted rows are saved to a backup file first (kept 30 days); you can restore it in the [Stats Cleaner panel]({panel_url}).",
         "data": {
           "confirm": "Yes, delete the data"
         }
@@ -53,7 +53,7 @@
       "not_confirmed": "Tick the confirmation to delete the data."
     },
     "abort": {
-      "done": "Done. Deleted rows (long-term statistics / short-term statistics / history):\n\n{summary}\n\nBackup of the deleted rows: `{backup}` (kept 30 days). Restore it in the Stats Cleaner panel or with the action stats_cleaner.restore_backup."
+      "done": "Done. Deleted rows (long-term statistics / short-term statistics / history):\n\n{summary}\n\nBackup of the deleted rows: `{backup}` (kept 30 days). Restore it in the [Stats Cleaner panel]({panel_url}) or with the action stats_cleaner.restore_backup."
     }
   },
   "services": {

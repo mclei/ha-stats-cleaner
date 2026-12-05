@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Stats Cleaner",
-        "description": "Přidá do postranního menu panel Stats Cleaner s grafem, průvodce (tlačítko Konfigurovat u této integrace) a akci stats_cleaner.delete_range pro mazání historie a statistik za časový úsek."
+        "description": "Přidá panel s grafem (bez položky v postranním menu; otevře se z průvodce nebo na adrese /stats-cleaner), průvodce (tlačítko Konfigurovat u této integrace) a akce stats_cleaner.delete_range a stats_cleaner.restore_backup pro mazání historie a statistik za časový úsek."
       }
     },
     "abort": {
@@ -14,7 +14,7 @@
     "step": {
       "init": {
         "title": "Smazat data za období",
-        "description": "Vyber senzory a období. Bez mezí se smaže vše v období. S mezemi se smažou jen hodnoty mimo platný rozsah. V dalším kroku uvidíš, co se smaže.\n\n{summary}",
+        "description": "Vyber senzory a období. Bez mezí se smaže vše v období. S mezemi se smažou jen hodnoty mimo platný rozsah. V dalším kroku uvidíš, co se smaže.\n\nChceš úsek vybrat myší v grafu? Otevři [panel s grafem]({panel_url}).\n\n{summary}",
         "data": {
           "entity_id": "Senzory",
           "start_time": "Od",
@@ -36,7 +36,7 @@
       },
       "confirm": {
         "title": "Potvrzení smazání",
-        "description": "**Období:** {period}  \n**Filtr:** {filter}\n\nPočet řádků ke smazání (dlouhodobé statistiky / krátkodobé statistiky / historie) a nejnižší a nejvyšší hodnota v období:\n\n{summary}\n\nSmazané řádky se nejdřív uloží do zálohy (drží se 30 dní), kterou jde obnovit v panelu Stats Cleaner.",
+        "description": "**Období:** {period}  \n**Filtr:** {filter}\n\nPočet řádků ke smazání (dlouhodobé statistiky / krátkodobé statistiky / historie) a nejnižší a nejvyšší hodnota v období:\n\n{summary}\n\nSmazané řádky se nejdřív uloží do zálohy (drží se 30 dní), kterou jde obnovit v [panelu Stats Cleaner]({panel_url}).",
         "data": {
           "confirm": "Ano, smazat data"
         }
@@ -53,7 +53,7 @@
       "not_confirmed": "Pro smazání zaškrtni potvrzení."
     },
     "abort": {
-      "done": "Hotovo. Smazané řádky (dlouhodobé statistiky / krátkodobé statistiky / historie):\n\n{summary}\n\nZáloha smazaných řádků: `{backup}` (drží se 30 dní). Obnovit ji jde v panelu Stats Cleaner nebo akcí stats_cleaner.restore_backup."
+      "done": "Hotovo. Smazané řádky (dlouhodobé statistiky / krátkodobé statistiky / historie):\n\n{summary}\n\nZáloha smazaných řádků: `{backup}` (drží se 30 dní). Obnovit ji jde v [panelu Stats Cleaner]({panel_url}) nebo akcí stats_cleaner.restore_backup."
     }
   },
   "services": {

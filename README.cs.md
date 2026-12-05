@@ -29,7 +29,13 @@ Potom jdi do *Nastavení → Zařízení a služby → Přidat integraci → Sta
 
 ## Panel s grafem
 
-Po nastavení integrace přibude v postranním menu položka **Stats Cleaner**. Vidí ji jen administrátoři.
+Panel s grafem je pro občasné použití, proto nemá položku v postranním menu. Otevřeš ho:
+
+- z průvodce: *Nastavení → Zařízení a služby → Stats Cleaner → Konfigurovat* → odkaz *panel s grafem*,
+- přímo na adrese `/stats-cleaner`, např. `http://homeassistant.local:8123/stats-cleaner`,
+- nebo si dej na dashboard tlačítko s akcí *Navigovat* na `/stats-cleaner`.
+
+Otevřít ho můžou jen administrátoři.
 
 1. Vyber **senzor** (našeptávač podle názvu nebo `entity_id`) a období. Rychlé volby jsou 24 h, 7 dní, 30 dní a 1 rok.
 2. Graf ukazuje průměr, pásmo min–max ze statistik a za posledních ≤ 31 dní i surovou **historii stavů**.

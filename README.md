@@ -36,7 +36,13 @@ Then go to *Settings → Devices & services → Add integration → Stats Cleane
 
 ## Chart panel
 
-Once set up, a **Stats Cleaner** item appears in the sidebar. Only administrators can see it.
+The chart panel is meant for occasional use, so it has no sidebar item. Open it:
+
+- from the wizard: *Settings → Devices & services → Stats Cleaner → Configure* → link *chart panel*,
+- directly at `/stats-cleaner`, e.g. `http://homeassistant.local:8123/stats-cleaner`,
+- or put a button on a dashboard with the action *Navigate* to `/stats-cleaner`.
+
+Only administrators can open it.
 
 1. Pick a **sensor** (type its name or `entity_id`) and a period. Quick picks: 24 h, 7 days, 30 days, 1 year.
 2. The chart shows the mean and the min–max band from the statistics and, for up to the last 31 days, the raw

@@ -2,7 +2,7 @@
 
 Custom integrace pro Home Assistant (doména `stats_cleaner`). Maže historii stavů a krátkodobé i dlouhodobé
 statistiky vybraného senzoru za časový úsek, volitelně jen hodnoty mimo platný rozsah. UI tvoří panel s grafem
-v sidebaru a průvodce v nastavení, k tomu akce `stats_cleaner.delete_range`. Smazané řádky se před commitem
+(`/stats-cleaner`, bez položky v postranním menu, odkaz z průvodce) a průvodce v nastavení, k tomu akce `stats_cleaner.delete_range`. Smazané řádky se před commitem
 uloží do zálohy (30 dní), obnova v panelu nebo akcí `stats_cleaner.restore_backup`.
 
 **Celé zadání, závazná sémantika mazání, stav ověření a otevřené úkoly jsou v [docs/ZADANI.md](docs/ZADANI.md).

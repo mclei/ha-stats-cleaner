@@ -20,12 +20,11 @@ from .cleaner import (
     async_restore_backup,
     backup_dir,
 )
-from .const import DOMAIN
+from .const import DOMAIN, PANEL_URL_PATH
 
-PANEL_URL_PATH = "stats-cleaner"
 STATIC_URL = f"/{DOMAIN}_static"
 WEBCOMPONENT = "stats-cleaner-panel"
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 
 
 async def async_setup_static_and_ws(hass: HomeAssistant) -> None:
@@ -39,13 +38,15 @@ async def async_setup_static_and_ws(hass: HomeAssistant) -> None:
 
 
 async def async_register_panel(hass: HomeAssistant) -> None:
-    """Add the panel to the sidebar (admins only)."""
+    """Register the chart panel at /stats-cleaner (admins only).
+
+    It is meant for occasional use, so it gets no sidebar item: without a
+    sidebar title the frontend does not list it. The wizard links to it.
+    """
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path=PANEL_URL_PATH,
         webcomponent_name=WEBCOMPONENT,
-        sidebar_title="Stats Cleaner",
-        sidebar_icon="mdi:chart-line-variant",
         module_url=f"{STATIC_URL}/stats-cleaner-panel.js?v={VERSION}",
         embed_iframe=False,
         require_admin=True,
@@ -55,7 +56,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
 
 @callback
 def async_remove_panel(hass: HomeAssistant) -> None:
-    """Remove the panel from the sidebar."""
+    """Unregister the panel."""
     frontend.async_remove_panel(hass, PANEL_URL_PATH)
 
 

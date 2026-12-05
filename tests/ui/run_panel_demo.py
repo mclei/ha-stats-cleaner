@@ -74,16 +74,29 @@ async def main(chrome: str | None) -> int:
         await panel.locator("#blist tr[data-name] button").first.click()  # Preview restore
         await page.wait_for_timeout(300)
         preview_msg = await panel.locator("#bmsg").inner_text()
+        preview = await page.evaluate(
+            "(() => { const r = panel._s.restorePreview; return r && {lts: r.lts.length, states: r.states.length,"
+            " legend: panel.$.legend.textContent}; })()"
+        )
+        await page.screenshot(path=str(OUT / "3a_restore_preview.png"), full_page=True)
+        preview_ok = bool(preview) and preview["lts"] > 0 and preview["states"] > 0 and "obnoví se" in preview["legend"]
+        print("restore preview in chart:", "OK" if preview_ok else "FAILED", "–", preview)
         await panel.locator("#blist tr[data-name] button.primary").click()  # Restore…
         await panel.locator("#blist tr[data-name] button.primary").click()  # Yes, restore
         await page.wait_for_timeout(500)
         restored_msg = await panel.locator("#bmsg").inner_text()
-        await page.screenshot(path=str(OUT / "3a_restored.png"), full_page=True)
-        restore_ok = backup_ok and ("Obnoví se" in preview_msg) and ("Obnoveno" in restored_msg)
+        await page.screenshot(path=str(OUT / "3b_restored.png"), full_page=True)
+        cleared = await page.evaluate("panel._s.restorePreview === null")
+        restore_ok = backup_ok and preview_ok and cleared and ("Obnoví se" in preview_msg) and ("Obnoveno" in restored_msg)
         print("backup + restore:", "OK" if restore_ok else "FAILED", "–", restored_msg.strip().replace("\n", " | "))
 
         # Swapped thresholds (below 50 > above 30) would match every value: the panel
         # must refuse before sending anything, for Preview and for Delete….
+        # The restore preview scrolled the page: measure the chart again.
+        await panel.locator("#canvas").scroll_into_view_if_needed()
+        box = await panel.locator("#canvas").bounding_box()
+        y = box["y"] + 150
+        x1, x2 = box["x"] + box["width"] * 0.50, box["x"] + box["width"] * 0.66
         await page.mouse.move(x1, y)
         await page.mouse.down()
         await page.mouse.move(x2, y, steps=8)
@@ -96,7 +109,7 @@ async def main(chrome: str | None) -> int:
         await panel.locator("#actions button.danger").click()  # Delete…
         await page.wait_for_timeout(200)
         no_confirm = await panel.locator("#actions .confirmq").count() == 0
-        await page.screenshot(path=str(OUT / "3b_inverted_thresholds.png"), full_page=True)
+        await page.screenshot(path=str(OUT / "3c_inverted_thresholds.png"), full_page=True)
         runs_after = await page.evaluate("calls.filter(c => c.type === 'stats_cleaner/run').length")
         inverted_ok = runs_after == runs_before and no_confirm and (
             "Delete values below" in inverted_msg or "Smazat hodnoty pod" in inverted_msg
@@ -114,7 +127,7 @@ async def main(chrome: str | None) -> int:
 
     print("websocket calls:", *calls, sep="\n  ")
     ok = not errors and inverted_ok and restore_ok and "stats_cleaner/restore dry_run=true" in calls
-    ok = ok and "stats_cleaner/restore dry_run=false" in calls and "stats_cleaner/run dry_run=true" in calls and "stats_cleaner/run dry_run=false" in calls
+    ok = ok and "stats_cleaner/backup_data" in calls and "stats_cleaner/restore dry_run=false" in calls and "stats_cleaner/run dry_run=true" in calls and "stats_cleaner/run dry_run=false" in calls
     if errors:
         print("JS errors:", errors)
     print("OK" if ok else "FAILED", "– screenshots in", OUT)

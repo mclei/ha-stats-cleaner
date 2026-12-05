@@ -45,6 +45,10 @@ window.hass={language:LANG,locale:{language:LANG},
       res.backup=name; }
     return {[m.statistic_id]:res}; }
   if(m.type==='stats_cleaner/backups') return {retention_days:30,backups:backups.map(({rows,states,...b})=>b)};
+  if(m.type==='stats_cleaner/backup_data'){ const b=backups.find(x=>x.name===m.backup); if(!b) throw new Error('Backup not found');
+    return {name:b.name,ids:b.ids,start_time:b.start_time,end_time:b.end_time,data:{[b.ids[0]]:{
+      statistics:b.rows.map(r=>({start:r.start/1000,mean:r.mean,min:r.min,max:r.max,state:null})),statistics_short_term:[],
+      states:b.states.map(p=>({t:p.lu,v:+p.s}))}}}; }
   if(m.type==='stats_cleaner/restore'){ const b=backups.find(x=>x.name===m.backup); if(!b) throw new Error('Backup not found');
     const free=b.rows.filter(r=>!rows.some(x=>x.start===r.start)); const sfree=b.states.filter(p=>!states.some(x=>x.lu===p.lu));
     if(!m.dry_run){ rows=rows.concat(free).sort((x,y)=>x.start-y.start); states=states.concat(sfree).sort((x,y)=>x.lu-y.lu); }

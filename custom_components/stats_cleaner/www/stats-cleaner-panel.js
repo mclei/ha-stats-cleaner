@@ -3,7 +3,7 @@
 // Chart data come from the core websocket commands
 // recorder/statistics_during_period and history/history_during_period;
 // counting and deleting use stats_cleaner/run, the backup list and restore use
-// stats_cleaner/backups and stats_cleaner/restore.
+// stats_cleaner/backups, stats_cleaner/backup_data and stats_cleaner/restore.
 
 const CHART_H = 380;
 const HOUR = 3600e3;
@@ -82,6 +82,8 @@ const TEXTS = {
     bToRestore: "Obnoví se",
     bRestored: "Obnoveno",
     bConflicts: "přeskočeno (čas už je obsazený)",
+    bChartNote: "V grafu nahoře jsou zeleně hodnoty, které obnova vrátí.",
+    legRestore: "obnoví se",
   },
   en: {
     intro:
@@ -151,6 +153,8 @@ const TEXTS = {
     bToRestore: "Will be restored",
     bRestored: "Restored",
     bConflicts: "skipped (time slot already taken)",
+    bChartNote: "The chart above shows the values the restore would bring back in green.",
+    legRestore: "will be restored",
   },
 };
 
@@ -198,6 +202,7 @@ class StatsCleanerPanel extends HTMLElement {
       backups: [],
       retention: 30,
       bConfirm: null, // backup name waiting for confirmation
+      restorePreview: null, // {id, lts, sts, states, start, end} drawn in green
       bBusy: false,
     };
     this._drag = null;
@@ -482,6 +487,7 @@ class StatsCleanerPanel extends HTMLElement {
     if (!id || id === this._s.entityId) return;
     if (!this._hass.states[id] && !id.includes(":")) return;
     this._s.entityId = id;
+    this._clearRestorePreview();
     try {
       window.localStorage.setItem(STORAGE_KEY, id);
     } catch (e) {
@@ -611,6 +617,7 @@ class StatsCleanerPanel extends HTMLElement {
       grid: v("--divider-color", "rgba(0,0,0,.12)"),
       card: v("--card-background-color", "#fff"),
       primaryText: v("--primary-text-color", "#212121"),
+      restore: v("--success-color", "#43a047"),
     };
   }
 
@@ -622,7 +629,8 @@ class StatsCleanerPanel extends HTMLElement {
       item(`background:${c.primary};opacity:.25`, this._t("legBand")) +
       item(`background:${c.states}`, this._t("legStates")) +
       item(`background:${c.error};opacity:.22`, this._t("legSel")) +
-      item(`background:${c.error};border-radius:50%;width:10px`, this._t("legDel"));
+      item(`background:${c.error};border-radius:50%;width:10px`, this._t("legDel")) +
+      (this._s.restorePreview ? item(`background:${c.restore}`, this._t("legRestore")) : "");
   }
 
   _isOutlier(lo, hi) {
@@ -674,6 +682,13 @@ class StatsCleanerPanel extends HTMLElement {
       take(r.mean);
     }
     for (const p of s.states) take(p.v);
+    const rp = this._previewRows();
+    for (const r of rp.rows) {
+      take(r.min);
+      take(r.max);
+      take(r.mean);
+    }
+    for (const p of rp.states) take(p.v);
     if (!Number.isFinite(lo)) {
       ov.textContent = this._t("noData");
       this._scale = null;
@@ -844,6 +859,50 @@ class StatsCleanerPanel extends HTMLElement {
       }
       for (const p of s.states) if (this._isOutlier(p.v, p.v)) dot(X(p.t), Y(p.v), inSel(p.t, p.t + 1));
       g.globalAlpha = 1;
+    }
+
+    // restore preview: values stored in the backup, in green
+    if (s.restorePreview) {
+      const rpv = s.restorePreview;
+      g.globalAlpha = 0.07;
+      g.fillStyle = col.restore;
+      g.fillRect(X(rpv.start), y0, X(rpv.end) - X(rpv.start), y1 - y0);
+      const segs = [];
+      let part = [];
+      for (const r of rp.rows) {
+        if (part.length && r.t > part[part.length - 1].t2 + 1) {
+          segs.push(part);
+          part = [];
+        }
+        part.push(r);
+      }
+      if (part.length) segs.push(part);
+      g.globalAlpha = 0.3;
+      for (const seg of segs) {
+        const pts = seg.filter((r) => r.min !== null && r.max !== null);
+        if (!pts.length) continue;
+        g.beginPath();
+        pts.forEach((r, i) => (i ? g.lineTo(X(mid(r)), Y(r.max)) : g.moveTo(X(mid(r)), Y(r.max))));
+        for (let i = pts.length - 1; i >= 0; i--) g.lineTo(X(mid(pts[i])), Y(pts[i].min));
+        g.closePath();
+        g.fill();
+      }
+      g.globalAlpha = 1;
+      g.strokeStyle = col.restore;
+      g.lineWidth = 2;
+      for (const seg of segs) {
+        const pts = seg.filter((r) => r.mean !== null);
+        if (!pts.length) continue;
+        g.beginPath();
+        pts.forEach((r, i) => (i ? g.lineTo(X(mid(r)), Y(r.mean)) : g.moveTo(X(mid(r)), Y(r.mean))));
+        if (pts.length === 1) g.lineTo(X(mid(pts[0])) + 2, Y(pts[0].mean));
+        g.stroke();
+      }
+      for (const p of rp.states) {
+        g.beginPath();
+        g.arc(X(p.t), Y(p.v), 2.5, 0, Math.PI * 2);
+        g.fill();
+      }
     }
     g.restore();
 
@@ -1017,6 +1076,64 @@ class StatsCleanerPanel extends HTMLElement {
     }
   }
 
+  // Rows of the restore preview matching the chart resolution (5-minute rows when the
+  // chart shows 5-minute statistics, otherwise hourly ones).
+  _previewRows() {
+    const rpv = this._s.restorePreview;
+    if (!rpv || rpv.id !== this._s.entityId) return { rows: [], states: [] };
+    const rows = this._s.period === "5minute" && rpv.sts.length ? rpv.sts : rpv.lts.length ? rpv.lts : rpv.sts;
+    return { rows, states: rpv.states };
+  }
+
+  _showRestorePreview(chart) {
+    const s = this._s;
+    const ids = chart?.ids || [];
+    const id = ids.includes(s.entityId) ? s.entityId : ids[0];
+    const d = chart?.data?.[id];
+    if (!id || !d) return false;
+    const rows = (list, sec) =>
+      list.map((r) => {
+        const t = toMs(r.start);
+        const mean = r.mean ?? r.state ?? null;
+        return { t, t2: t + sec * 1000, mean, min: r.min ?? null, max: r.max ?? null };
+      });
+    const start = Date.parse(chart.start_time);
+    const end = Date.parse(chart.end_time);
+    const pad = Math.max((end - start) * 0.5, 6 * HOUR);
+    // a red deletion range over the green values would only confuse
+    s.sel = null;
+    this._syncSelInputs();
+    this._resetConfirm();
+    s.view = { start: start - pad, end: Math.min(end + pad, Math.ceil(Date.now() / HOUR) * HOUR) };
+    this._syncViewInputs();
+    if (id !== s.entityId) {
+      this.$.entity.value = id;
+      this._pickEntity(id); // loads the chart for the new view
+      if (s.entityId !== id) return false; // entity no longer exists
+    } else {
+      this._load();
+    }
+    s.restorePreview = {
+      id,
+      start,
+      end,
+      lts: rows(d.statistics || [], 3600),
+      sts: rows(d.statistics_short_term || [], 300),
+      states: (d.states || []).map((p) => ({ t: toMs(p.t), v: p.v })),
+    };
+    this._renderLegend();
+    this._draw();
+    this.$.chartBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    return true;
+  }
+
+  _clearRestorePreview() {
+    if (!this._s.restorePreview) return;
+    this._s.restorePreview = null;
+    this._renderLegend();
+    this._draw();
+  }
+
   _renderActions() {
     const s = this._s;
     const a = this.$.actions;
@@ -1081,6 +1198,7 @@ class StatsCleanerPanel extends HTMLElement {
     };
     if (s.above !== null) msg.delete_above = s.above;
     if (s.below !== null) msg.delete_below = s.below;
+    this._clearRestorePreview();
     s.busy = true;
     s.confirm = false;
     this._renderActions();
@@ -1239,7 +1357,12 @@ class StatsCleanerPanel extends HTMLElement {
     s.bConfirm = null;
     this._renderBackups();
     try {
-      const res = await this._hass.callWS({ type: "stats_cleaner/restore", backup: b.name, dry_run: dryRun });
+      const [res, chart] = await Promise.all([
+        this._hass.callWS({ type: "stats_cleaner/restore", backup: b.name, dry_run: dryRun }),
+        dryRun
+          ? this._hass.callWS({ type: "stats_cleaner/backup_data", backup: b.name }).catch(() => null)
+          : Promise.resolve(null),
+      ]);
       const el = document.createElement("div");
       const head = document.createElement("div");
       head.style.fontWeight = "500";
@@ -1267,8 +1390,15 @@ class StatsCleanerPanel extends HTMLElement {
         }
       }
       el.appendChild(table);
+      if (dryRun && this._showRestorePreview(chart)) {
+        const p = document.createElement("div");
+        p.style.marginTop = "6px";
+        p.textContent = this._t("bChartNote");
+        el.appendChild(p);
+      }
       this._setMsg(el, dryRun ? "info" : "ok", this.$.bmsg);
       if (!dryRun) {
+        this._clearRestorePreview();
         this._setMsg(""); // the "Deleted" message above is no longer true
         if ((b.ids || []).includes(s.entityId)) await this._load();
       }

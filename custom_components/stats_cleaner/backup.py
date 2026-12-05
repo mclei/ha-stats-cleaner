@@ -19,6 +19,7 @@ import base64
 from datetime import datetime, timezone
 import gzip
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -155,6 +156,54 @@ def read_backup(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     except (OSError, EOFError, ValueError) as err:
         raise BackupError(f"Cannot read backup {path.name}: {err}") from err
     return header, entries
+
+
+def _number(value: Any) -> float | None:
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        return None
+    return v if math.isfinite(v) else None
+
+
+def chart_data(directory: str | Path, name: str) -> dict[str, Any]:
+    """Values of a backup for the panel chart (what a restore would put back).
+
+    Times are Unix seconds; non-numeric states (unknown, unavailable) are left out.
+    """
+    header, entries = read_backup(resolve(directory, name))
+    data: dict[str, dict[str, list]] = {
+        sid: {"statistics": [], "statistics_short_term": [], "states": []}
+        for sid in header.get("ids", [])
+    }
+    for e in entries:
+        series = data.get(e["id"])
+        row = e["row"]
+        if series is None:
+            continue
+        if e["table"] in ("statistics", "statistics_short_term"):
+            series[e["table"]].append(
+                {
+                    "start": row.get("start_ts"),
+                    "mean": _number(row.get("mean")),
+                    "min": _number(row.get("min")),
+                    "max": _number(row.get("max")),
+                    "state": _number(row.get("state")),
+                }
+            )
+        elif e["table"] == "states" and (v := _number(row.get("state"))) is not None:
+            series["states"].append({"t": row.get("last_updated_ts"), "v": v})
+    for series in data.values():
+        for key in ("statistics", "statistics_short_term"):
+            series[key].sort(key=lambda r: r["start"])
+        series["states"].sort(key=lambda r: r["t"])
+    return {
+        "name": name,
+        "ids": header.get("ids", []),
+        "start_time": header.get("start_time"),
+        "end_time": header.get("end_time"),
+        "data": data,
+    }
 
 
 def read_header(path: Path) -> dict[str, Any] | None:

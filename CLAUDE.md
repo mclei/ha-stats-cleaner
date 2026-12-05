@@ -40,7 +40,7 @@ node --check custom_components/stats_cleaner/www/stats-cleaner-panel.js
 ## Kde co je
 - `cleaner.py` – logika mazání a obnovy (jediné místo s SQL).
 - `backup.py` – soubory záloh: zápis, čtení, výpis, retence (bez SQL).
-- `panel.py` – registrace panelu a WS `stats_cleaner/run`, `stats_cleaner/backups`, `stats_cleaner/restore`.
+- `panel.py` – registrace panelu a WS `stats_cleaner/run`, `stats_cleaner/backups`, `stats_cleaner/backup_data`, `stats_cleaner/restore`.
 - `config_flow.py` – config flow; options flow (Konfigurovat) jen odkazuje na panel.
 - `__init__.py` – akce `delete_range` a `restore_backup`, denní úklid záloh, napojení setupu.
 - `www/stats-cleaner-panel.js` – panel (canvas graf, výběr, meze, náhled, smazání).

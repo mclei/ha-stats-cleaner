@@ -52,8 +52,8 @@ Only administrators can open it.
 4. Optionally set **thresholds** *Delete values below / above*. They show up as dashed lines, and the values that
    will be deleted are marked red. Without thresholds the whole selected range is deleted.
 5. **Preview** counts the rows to delete. **Delete…** asks for confirmation, deletes the data and reloads the chart.
-6. The **Backups of deleted data** card lists the backups. *Preview restore* counts what would come back,
-   *Restore…* puts it back after a confirmation.
+6. The **Backups of deleted data** card lists the backups. *Preview restore* counts what would come back and
+   shows those values in green in the chart; *Restore…* puts them back after a confirmation.
 
 The panel does not allow deleting sum statistics (energy, meters). Only the action can, with `allow_sum: true`.
 To delete several sensors at once, use the action.

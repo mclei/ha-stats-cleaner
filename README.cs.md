@@ -45,8 +45,8 @@ Otevřít ho můžou jen administrátoři.
 4. Volitelně zadej **meze** *Smazat hodnoty pod/nad*. V grafu se objeví jako čárkované čáry a hodnoty,
    které se smažou, budou označené červeně. Bez mezí se smaže celý vybraný úsek.
 5. **Náhled** spočítá řádky ke smazání. **Smazat…** se ještě zeptá na potvrzení, pak data smaže a graf se znovu načte.
-6. Karta **Zálohy smazaných dat** ukazuje zálohy. *Náhled obnovy* spočítá, co by se vrátilo,
-   *Obnovit…* data po potvrzení vrátí.
+6. Karta **Zálohy smazaných dat** ukazuje zálohy. *Náhled obnovy* spočítá, co by se vrátilo, a ukáže
+   tyto hodnoty zeleně v grafu. *Obnovit…* data po potvrzení vrátí.
 
 Součtové statistiky (energie, měřáky) panel mazat nedovolí. To jde jen přes akci s `allow_sum: true`.
 Víc senzorů najednou smažeš akcí.

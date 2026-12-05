@@ -863,3 +863,20 @@ def test_translations_only_use_provided_placeholders():
             for k in path:
                 node = node[k]
             assert set(re.findall(r"\{(\w+)\}", node)) == allowed, (f.name, path)
+
+
+def test_backup_chart_data_matches_the_deleted_rows(db):
+    before = snapshot(db)
+    name = run(["sensor.wind"], at(10), at(21))["sensor.wind"]["backup"]
+    after = snapshot(db)
+    chart = bk.chart_data(backup_dir(db), name)
+    assert chart["ids"] == ["sensor.wind"] and chart["name"] == name
+    d = chart["data"]["sensor.wind"]
+    for table in ("statistics", "statistics_short_term"):
+        gone = sorted(r for r in before[table] if r[0] in removed_ids(before, after, table))
+        assert [(p["start"], p["mean"], p["min"], p["max"]) for p in d[table]] == [(r[3], r[4], r[5], r[6]) for r in gone]
+    gone_states = sorted((r for r in before["states"] if r[0] in removed_ids(before, after)), key=lambda r: r[2])
+    numeric = [(r[2], float(r[1])) for r in gone_states if r[1] not in ("unknown", "unavailable")]
+    assert [(p["t"], p["v"]) for p in d["states"]] == numeric and len(numeric) < len(gone_states)
+    with pytest.raises(bk.BackupError):
+        bk.chart_data(backup_dir(db), "../" + name)

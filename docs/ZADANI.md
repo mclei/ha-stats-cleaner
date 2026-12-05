@@ -56,6 +56,8 @@ Odpověď (`response_variable`) vrací počty řádků po statistikách a název
 - Každé ostré smazání nejdřív uloží všechny mazané řádky do `config/stats_cleaner_backups/<čas>_<id>.jsonl.gz`.
 - Obnova: karta *Zálohy smazaných dat* v panelu (náhled obnovy, *Obnovit…* s potvrzením), nebo akce
   `stats_cleaner.restore_backup` (`backup` = název souboru, `dry_run`). Jen pro administrátory.
+- Náhled obnovy v panelu (od 0.5.3) přepne graf na senzor a období zálohy a hodnoty ze zálohy dokreslí zeleně
+  (WS `stats_cleaner/backup_data`, jen čte soubor, `backup.chart_data`). Výběr ke smazání se přitom zruší.
 - Zálohy starší než **30 dní** se mažou automaticky (při startu, jednou denně a před každou novou zálohou).
 
 ## 3. Sémantika mazání (závazná)
@@ -117,7 +119,7 @@ Odpověď (`response_variable`) vrací počty řádků po statistikách a název
 6. WebSocket příkaz `stats_cleaner/run` je `require_admin`. Panel je jen pro administrátory. Akce `delete_range`
    kontroluje `user.is_admin` stejně jako admin služby HA (`Unauthorized` / `UnknownUser`).
 7. Každé ostré smazání i obnova se zapíše do logu na úrovni WARNING (období, meze, počty, název zálohy).
-8. Ostré smazání nikdy nedoběhne bez zálohy na disku (§3.1). WS `stats_cleaner/backups` a `stats_cleaner/restore`
+8. Ostré smazání nikdy nedoběhne bez zálohy na disku (§3.1). WS `stats_cleaner/backups`, `stats_cleaner/backup_data` a `stats_cleaner/restore`
    jsou `require_admin`, akce `restore_backup` kontroluje admina stejně jako `delete_range`.
 
 ## 5. Architektura a soubory
@@ -129,11 +131,11 @@ custom_components/stats_cleaner/
   backup.py        – soubory záloh: zápis, čtení, výpis, retence 30 dní (bez SQL)
   config_flow.py   – config flow (jedna položka) + options flow s odkazem na panel
   panel.py         – registrace panelu (panel_custom), statická cesta /stats_cleaner_static,
-                     WS stats_cleaner/run, stats_cleaner/backups, stats_cleaner/restore
+                     WS stats_cleaner/run, stats_cleaner/backups, stats_cleaner/backup_data, stats_cleaner/restore
   www/stats-cleaner-panel.js – webová komponenta panelu (bez build kroku, bez závislostí)
   services.yaml, strings.json, translations/{en,cs}.json, icons.json, manifest.json, const.py
 tests/
-  test_cleaner.py  – 57 testů mazání, zálohy a obnovy, mezí, timeoutu, oprávnění akcí a odkazu z Konfigurovat proti skutečné SQLite DB se schématem recorderu
+  test_cleaner.py  – 58 testů mazání, zálohy a obnovy, mezí, timeoutu, oprávnění akcí a odkazu z Konfigurovat proti skutečné SQLite DB se schématem recorderu
   ha_stubs.py      – náhrada HA (recorder fronta ve vlákně, session_scope, dt_util) a mini SQLAlchemy
   ui/              – test panelu v headless Chromiu proti napodobenému hass (mock.html, run_panel_demo.py)
 docs/ZADANI.md, docs/panel-preview.png (EN, README.md), docs/panel-nahled.png (CS, README.cs.md)
@@ -153,11 +155,11 @@ Data pro graf bere panel ze standardních WS příkazů HA `recorder/statistics_
 
 | Co | Stav |
 |---|---|
-| Logika mazání (`cleaner.py`) | ✅ 57 testů proti SQLite se schématem recorderu (cizí klíče zapnuté). Každý test porovná celou DB před a po. |
+| Logika mazání (`cleaner.py`) | ✅ 58 testů proti SQLite se schématem recorderu (cizí klíče zapnuté). Každý test porovná celou DB před a po. |
 | Záloha a obnova (0.4.0) | ✅ Záloha = přesně smazané řádky; smazat + obnovit = identická DB; dvojí obnova; obsazená ID a sloty; chybějící metadata a atributy; selhání zápisu zálohy i commitu; retence 30 dní; špatné názvy, cizí soubor a symlink; akce jen pro admina. Mutační test: všech 13 zanesených chyb testy zachytí. |
 | Oprávnění akce, meze, timeout | ✅ Testy pro ne-admina, neznámého uživatele, admina a automatizaci, `nan`/`inf`, obrácené meze, timeout před commitem a během něj. Mutační test: všech 6 zanesených chyb testy zachytí. |
 | Citlivost testů | ✅ Mutační test: 8 z 9 zanesených chyb testy zachytí. Nezachycený „dry run bez rollbacku“ nevadí, dry run dělá jen SELECTy. |
-| Panel (JS) | ✅ Headless Chrome proti napodobenému `hass`: načtení, výběr myší, meze, náhled, potvrzení, smazání, přiblížení, mobil, senzor energie, odmítnutí obrácených mezí bez volání WS, seznam záloh po smazání, náhled obnovy a obnova s potvrzením (2026-12-05). |
+| Panel (JS) | ✅ Headless Chrome proti napodobenému `hass`: načtení, výběr myší, meze, náhled, potvrzení, smazání, přiblížení, mobil, senzor energie, odmítnutí obrácených mezí bez volání WS, seznam záloh po smazání, náhled obnovy se zelenými hodnotami v grafu a obnova s potvrzením (2026-12-05). |
 | Syntaxe Pythonu, JSON, YAML | ✅ |
 | **Běh ve skutečném HA** | ❌ **Neověřeno.** Registrace panelu, odkaz z Konfigurovat, akce ani WS příkaz zatím nebyly spuštěné ve skutečném HA. |
 | **Interní API HA proti zdrojovým kódům** | ❌ **Neověřeno.** Psáno podle znalostí HA do poloviny roku 2026. |

@@ -24,7 +24,7 @@ from .const import DOMAIN, PANEL_URL_PATH
 
 STATIC_URL = f"/{DOMAIN}_static"
 WEBCOMPONENT = "stats-cleaner-panel"
-VERSION = "0.5.2"
+VERSION = "0.5.3"
 
 
 async def async_setup_static_and_ws(hass: HomeAssistant) -> None:
@@ -35,6 +35,7 @@ async def async_setup_static_and_ws(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_run)
     websocket_api.async_register_command(hass, ws_backups)
     websocket_api.async_register_command(hass, ws_restore)
+    websocket_api.async_register_command(hass, ws_backup_data)
 
 
 async def async_register_panel(hass: HomeAssistant) -> None:
@@ -139,3 +140,22 @@ async def ws_restore(
         connection.send_error(msg["id"], "failed", str(err))
         return
     connection.send_result(msg["id"], results)
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/backup_data", vol.Required("backup"): str}
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_backup_data(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Values stored in a backup, for drawing a restore preview in the chart."""
+    try:
+        data = await hass.async_add_executor_job(
+            bk.chart_data, backup_dir(hass), msg["backup"]
+        )
+    except HomeAssistantError as err:
+        connection.send_error(msg["id"], "failed", str(err))
+        return
+    connection.send_result(msg["id"], data)

@@ -11,6 +11,7 @@ Přečti si ho před jakoukoli změnou.**
 ## Komunikace
 - S uživatelem česky. Texty v UI česky i anglicky (`translations/cs.json`, `translations/en.json`, slovník `TEXTS` v JS).
 - Kód, komentáře a commity anglicky.
+- Dokumentace pro uživatele: `README.md` anglicky (zobrazuje ho Marketplace), `README.cs.md` česky. Při změně upravit obě.
 
 ## Příkazy
 ```bash

@@ -1,161 +1,186 @@
-# Stats Cleaner pro Home Assistant
+# Stats Cleaner for Home Assistant
 
-![Panel Stats Cleaner](docs/panel-nahled.png)
+**English** | [Česky](README.cs.md)
 
-Custom integrace, která přidá akci **`stats_cleaner.delete_range`** pro mazání historie a statistik
-(krátkodobých i dlouhodobých) za časový úsek. Hodí se, když čidlo nějakou dobu měřilo nesmysly
-(teplota, vítr, vlhkost…) a vadné hodnoty kazí grafy a min/max.
+![Stats Cleaner panel](https://raw.githubusercontent.com/mclei/ha-stats-cleaner/main/docs/panel-nahled.png)
 
-Mazání běží jako úloha přímo ve vlákně recorderu (stejně jako vestavěný purge), takže není potřeba
-zastavovat HA a funguje se SQLite, PostgreSQL i MariaDB.
+A custom integration that deletes bad sensor data for a time range: state history and short- and long-term
+statistics. Useful when a sensor reported nonsense for a while (temperature, wind, humidity…) and the bad
+values spoil your graphs and min/max.
 
-Před každým smazáním se mazané řádky uloží do zálohy, ze které je jde v panelu nebo akcí
-`stats_cleaner.restore_backup` vrátit zpět. Zálohy se drží 30 dní.
+Home Assistant itself only lets you adjust `total` / `total_increasing` statistics (Developer tools →
+Statistics), and `recorder.purge_entities` neither touches long-term statistics nor lets you pick a time range.
+Stats Cleaner does both, for `measurement` sensors too.
 
-> ⚠️ Pořád jde o přímý zásah do databáze. Před prvním použitím si udělej zálohu databáze a vždy začni s `dry_run: true`.
+Deletion runs as a task on the recorder thread (like the built-in purge), so Home Assistant keeps running,
+and it works with SQLite, PostgreSQL and MariaDB.
 
-## Instalace
+Before every deletion the deleted rows are saved to a backup, which you can restore in the panel or with the
+`stats_cleaner.restore_backup` action. Backups are kept for 30 days.
 
-[![Otevřít v Home Assistantu](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mclei&repository=ha-stats-cleaner&category=integration)
+> ⚠️ This still edits the recorder database directly. Back up your database before first use and always start
+> with a preview / `dry_run: true`.
 
-- **Marketplace (HA 2026.11 a novější):** Klikni na tlačítko výše, nebo v *Nastavení → Marketplace* přidej
-  vlastní repozitář `https://github.com/mclei/ha-stats-cleaner` (typ *Integration*). Nainstaluj a restartuj HA.
-- **HACS (HA 2026.10 a starší):** Přidej repozitář jako *Custom repository* (typ *Integration*), nainstaluj a restartuj HA.
-- **Ručně:** Zkopíruj `custom_components/stats_cleaner` do `config/custom_components/` a restartuj HA.
+## Installation
 
-Potom jdi do *Nastavení → Zařízení a služby → Přidat integraci → Stats Cleaner*.
+[![Open in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mclei&repository=ha-stats-cleaner&category=integration)
 
-## Panel s grafem
+- **Marketplace (Home Assistant 2026.11 and later):** Click the button above, or add
+  `https://github.com/mclei/ha-stats-cleaner` as a custom repository (type *Integration*) in
+  *Settings → Marketplace*. Install it and restart Home Assistant.
+- **HACS (Home Assistant 2026.10 and older):** Add the repository as a *Custom repository* (type *Integration*),
+  install it and restart Home Assistant.
+- **Manually:** Copy `custom_components/stats_cleaner` to `config/custom_components/` and restart Home Assistant.
 
-Po nastavení integrace přibude v postranním menu položka **Stats Cleaner**. Vidí ji jen administrátoři.
+Then go to *Settings → Devices & services → Add integration → Stats Cleaner*.
 
-1. Vyber **senzor** (našeptávač podle názvu nebo `entity_id`) a období. Rychlé volby jsou 24 h, 7 dní, 30 dní a 1 rok.
-2. Graf ukazuje průměr, pásmo min–max ze statistik a za posledních ≤ 31 dní i surovou **historii stavů**.
-   Rozlišení se volí samo (5 min, 1 h, 1 den). Najetím myší zobrazíš hodnoty.
-3. **Tažením myší** v grafu vyber úsek ke smazání. Dvojklik výběr zruší, *Přiblížit na výběr* ho zvětší.
-   Úsek můžeš upravit i ručně v polích *Smazat od/do*.
-4. Volitelně zadej **meze** *Smazat hodnoty pod/nad*. V grafu se objeví jako čárkované čáry a hodnoty,
-   které se smažou, budou označené červeně. Bez mezí se smaže celý vybraný úsek.
-5. **Náhled** spočítá řádky ke smazání. **Smazat…** se ještě zeptá na potvrzení, pak data smaže a graf se znovu načte.
+## Chart panel
 
-Součtové statistiky (energie, měřáky) panel mazat nedovolí.
+Once set up, a **Stats Cleaner** item appears in the sidebar. Only administrators can see it.
 
-## Průvodce v nastavení
+1. Pick a **sensor** (type its name or `entity_id`) and a period. Quick picks: 24 h, 7 days, 30 days, 1 year.
+2. The chart shows the mean and the min–max band from the statistics and, for up to the last 31 days, the raw
+   **state history**. The resolution is chosen automatically (5 min, 1 h, 1 day). Hover to see the values.
+3. **Drag** across the chart to select the range to delete. Double-click clears the selection, *Zoom to selection*
+   zooms in. You can also edit the range in the *Delete from / Delete to* fields.
+4. Optionally set **thresholds** *Delete values below / above*. They show up as dashed lines, and the values that
+   will be deleted are marked red. Without thresholds the whole selected range is deleted.
+5. **Preview** counts the rows to delete. **Delete…** asks for confirmation, deletes the data and reloads the chart.
+6. The **Backups of deleted data** card lists the backups. *Preview restore* counts what would come back,
+   *Restore…* puts it back after a confirmation.
 
-*Nastavení → Zařízení a služby → Stats Cleaner → Konfigurovat* (ozubené kolečko) otevře průvodce bez grafu:
+The panel does not allow deleting sum statistics (energy, meters).
 
-1. **Výběr:** Vybereš senzory, období (Od/Do) a případně meze *Smazat hodnoty nad/pod*. Bez mezí se smaže vše v období.
-2. **Náhled:** Pro každý senzor uvidíš počet řádků ke smazání a nejnižší a nejvyšší hodnotu v období,
-   takže hned poznáš, kde jsou nesmysly. Když se nic nenajde, zůstaneš v prvním kroku a uvidíš rozsah hodnot,
-   podle kterého můžeš meze upravit.
-3. **Potvrzení:** Zaškrtneš *Ano, smazat data* a data se smažou. Na konci se zobrazí, kolik řádků se smazalo.
+## Wizard in the settings
 
-Průvodce nedovolí mazat součtové statistiky (energie, měřáky). To jde jen přes akci s `allow_sum: true`.
+*Settings → Devices & services → Stats Cleaner → Configure* (gear icon) opens a wizard without a chart:
 
-## Použití jako akce (automatizace, skripty)
+1. **Selection:** Choose sensors, the period (start/end) and optionally the thresholds *Delete values above / below*.
+   Without thresholds everything in the period is deleted.
+2. **Preview:** For each sensor you see the number of rows to delete and the lowest and highest value in the period,
+   so you can spot the nonsense right away. If nothing matches, you stay in the first step and see the value range
+   to adjust the thresholds.
+3. **Confirmation:** Tick *Yes, delete the data* and the data is deleted. At the end you see how many rows were
+   deleted and the name of the backup.
 
-V *Nástroje pro vývojáře → Akce* vyber **Stats Cleaner: Smazat data za časový úsek**.
+The wizard does not allow deleting sum statistics (energy, meters). Only the action can, with `allow_sum: true`.
 
-### Smazat vše za období
+## Actions (automations, scripts)
+
+In *Developer tools → Actions* pick **Stats Cleaner: Delete data in a time range**.
+
+### Delete everything in a period
 
 ```yaml
 action: stats_cleaner.delete_range
 data:
   entity_id:
-    - sensor.venkovni_teplota
-    - sensor.rychlost_vetru
+    - sensor.outdoor_temperature
+    - sensor.wind_speed
   start_time: "2026-11-20 00:00:00"
   end_time: "2026-11-23 00:00:00"
-  dry_run: true        # nejdřív jen spočítat, pak přepnout na false
+  dry_run: true        # count first, then switch to false
 ```
 
-### Smazat jen špičky (mimo platný rozsah)
+### Delete only spikes (outside the valid range)
 
 ```yaml
 action: stats_cleaner.delete_range
 data:
-  entity_id: sensor.rychlost_vetru
+  entity_id: sensor.wind_speed
   start_time: "2026-01-01 00:00:00"
   end_time: "2026-12-05 00:00:00"
   delete_above: 60     # m/s
   delete_below: 0
 ```
 
-S volbou *Vrátit odpověď* (`response_variable`) dostaneš počty smazaných, resp. nalezených řádků:
+With *Return response* (`response_variable`) you get the number of rows found or deleted, and after a real
+deletion the backup file name:
 
 ```yaml
-dry_run: true
+dry_run: false
 results:
-  sensor.rychlost_vetru:
+  sensor.wind_speed:
     statistics: 3
     statistics_short_term: 0
     states: 0
+    backup: 20261205-171500_sensor.wind_speed.jsonl.gz
 ```
 
-### Záloha a obnova
+### Backup and restore
 
-Každé ostré smazání nejdřív uloží všechny mazané řádky do `config/stats_cleaner_backups/` a název souboru
-vrátí v odpovědi (`backup`). Smazání proběhne, jen když se záloha podaří zapsat. Zálohy starší než 30 dní
-se mažou automaticky.
+Every real deletion first saves all deleted rows to `config/stats_cleaner_backups/` and returns the file name
+(`backup`). The deletion only goes ahead if the backup was written. Backups older than 30 days are removed
+automatically. They are also part of the regular Home Assistant backups, as they live in the config folder.
 
-Obnovit je jde v panelu (karta *Zálohy smazaných dat*) nebo akcí:
+Restore them in the panel (*Backups of deleted data* card) or with the action:
 
 ```yaml
 action: stats_cleaner.restore_backup
 data:
-  backup: 20261205-171500_sensor.rychlost_vetru.jsonl.gz
-  dry_run: true        # nejdřív jen spočítat
+  backup: 20261205-171500_sensor.wind_speed.jsonl.gz
+  dry_run: true        # count first
 ```
 
-Obnova vloží jen to, co v databázi chybí. Pokud HA mezitím danou hodinu přepočítal nebo stav už existuje,
-řádek se přeskočí a započítá do `conflicts`. Dvojí obnova tedy nic nezdvojí.
+Restore only inserts what is missing. If Home Assistant has recompiled that hour in the meantime or the state
+exists again, the row is skipped and counted in `conflicts`. Restoring twice therefore duplicates nothing.
 
-## Parametry
+## Parameters
 
-Akci smí volat jen administrátor. Automatizace a skripty spuštěné samotným HA ji volat můžou, ostatní uživatelé dostanou chybu oprávnění.
+Only administrators may call the actions. Automations and scripts run by Home Assistant itself may call them,
+other users get a permission error.
 
-| Parametr | Výchozí | Popis |
+### `stats_cleaner.delete_range`
+
+| Parameter | Default | Description |
 |---|---|---|
-| `entity_id` | – | Jedna nebo víc entit. |
-| `statistic_id` | – | Externí statistiky bez entity (`sensor:xyz`). Vyplň aspoň jedno z `entity_id` a `statistic_id`. |
-| `start_time`, `end_time` | povinné | Úsek `<od, do)`. Čas bez zóny se bere v časovém pásmu HA. |
-| `delete_above`, `delete_below` | – | Smaže jen hodnoty nad, resp. pod mezí. U statistik se porovnává `max`, resp. `min` dané hodiny nebo pětiminutovky. Meze musí být konečná čísla a při zadání obou musí platit `delete_below` < `delete_above`, jinak akce skončí chybou a nic nesmaže. |
-| `include_states` | `true` | Smaže i historii stavů (tabulka `states`). |
-| `include_statistics` | `true` | Smaže řádky ze `statistics` a `statistics_short_term`. |
-| `allow_sum` | `false` | Povolí mazání u statistik `total`/`total_increasing`. Bez toho akce skončí chybou a nic nesmaže. |
-| `dry_run` | `false` | Nic nemaže, jen vrátí počty. Zálohu nevytváří. |
+| `entity_id` | – | One or more entities. |
+| `statistic_id` | – | External statistics without an entity (`sensor:xyz`). Set at least one of `entity_id` and `statistic_id`. |
+| `start_time`, `end_time` | required | Range `[start, end)`. Times without a time zone are taken in the Home Assistant time zone. |
+| `delete_above`, `delete_below` | – | Delete only values above / below the threshold. For statistics the `max` / `min` of the hour or 5-minute period is compared. Thresholds must be finite numbers and, when both are set, `delete_below` < `delete_above`; otherwise the action fails and deletes nothing. |
+| `include_states` | `true` | Also delete state history (table `states`). |
+| `include_statistics` | `true` | Delete rows from `statistics` and `statistics_short_term`. |
+| `allow_sum` | `false` | Allow deleting `total` / `total_increasing` statistics. Without it the action fails and deletes nothing. |
+| `dry_run` | `false` | Delete nothing, only return the counts. Creates no backup. |
 
-## Jak to funguje
+### `stats_cleaner.restore_backup`
 
-- Smaže se každý řádek statistik, jehož období do úseku zasahuje. Pokud úsek začíná v 10:30, smaže se i hodina 10:00–11:00,
-  protože vadná hodnota by zkreslila její průměr i min/max. V grafu pak v tom místě bude mezera.
-- U historie stavů se mažou jen číselné hodnoty, pokud je zadaná mez. `unknown` a `unavailable` se tedy nechají.
-- Před smazáním stavů se zruší odkazy `old_state_id` na ně a recorder se o smazaných řádcích dozví,
-  aby na ně nenavázal další záznam (stejně to dělá vestavěný purge).
-- Statistiky se znovu nepočítají, takže smazané hodiny zůstanou prázdné. Pokud je chceš doplnit opravenými hodnotami,
-  použij import statistik (např. integraci *homeassistant-statistics* z Marketplace).
+| Parameter | Default | Description |
+|---|---|---|
+| `backup` | required | File name in `config/stats_cleaner_backups/`, as returned by `delete_range` or shown in the panel. |
+| `dry_run` | `false` | Restore nothing, only return the counts. |
 
-## Do budoucna
+## How it works
 
-Nesmyslné hodnoty je lepší odfiltrovat ještě předtím, než se zapíšou do statistik. Postaví se nad čidlem
-[filter senzor](https://www.home-assistant.io/integrations/filter/) (`outlier` nebo `range`) a statistiky se
-pak sbírají jen z něj.
+- Every statistics row whose period overlaps the range is deleted. If the range starts at 10:30, the hour
+  10:00–11:00 is deleted too, because a bad value would spoil its mean and min/max. The chart shows a gap there.
+- With a threshold, only numeric states are deleted from the history; `unknown` and `unavailable` stay.
+- Before states are deleted, `old_state_id` links pointing to them are cleared and the recorder is told about the
+  deleted rows, so it does not link the next state to them (the built-in purge does the same).
+- Statistics are not recompiled, so deleted hours stay empty. To fill them with corrected values, use a
+  statistics import (for example the *homeassistant-statistics* integration from the Marketplace).
 
-## Testy
+## Prevention
+
+It is better to filter nonsense before it reaches the statistics: put a
+[filter sensor](https://www.home-assistant.io/integrations/filter/) (`outlier` or `range`) on top of the sensor
+and collect statistics from the filtered one.
+
+## Tests
 
 ```bash
-python3 -m pytest -q                              # mazání proti SQLite se schématem recorderu
-python3 tests/ui/run_panel_demo.py                # panel v headless Chromiu (vyžaduje Playwright)
+python3 -m pytest -q                              # deletion, backup and restore against SQLite with the recorder schema
+python3 tests/ui/run_panel_demo.py                # panel in headless Chromium (needs Playwright)
 ```
 
-Testy pouštějí skutečný `cleaner.py` proti skutečné SQLite databázi se schématem tabulek recorderu
-(`statistics`, `statistics_short_term`, `statistics_meta`, `states`, `states_meta`, cizí klíče zapnuté).
-Home Assistant ani SQLAlchemy nepotřebují: `tests/ha_stubs.py` obsahuje malou náhradní vrstvu,
-která skládá stejné SQL dotazy. Každý test porovná celou databázi před a po a ověří, že zmizely
-přesně ty řádky, které měly, a nic jiného se nezměnilo.
+The tests run the real `cleaner.py` against a real SQLite database with the recorder table schema
+(`statistics`, `statistics_short_term`, `statistics_meta`, `states`, `states_meta`, `state_attributes`,
+foreign keys on). They need neither Home Assistant nor SQLAlchemy: `tests/ha_stubs.py` contains a small
+stand-in layer that builds the same SQL queries. Every test compares the whole database before and after and
+checks that exactly the expected rows disappeared and nothing else changed.
 
-Zadání, sémantika mazání, stav ověření a otevřené úkoly: [docs/ZADANI.md](docs/ZADANI.md).
+The full specification (in Czech): [docs/ZADANI.md](docs/ZADANI.md).
 
-## Licence
+## License
 
 [MIT](LICENSE)

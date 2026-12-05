@@ -137,7 +137,7 @@ tests/
 docs/ZADANI.md, docs/panel-nahled.png
 custom_components/stats_cleaner/brand/icon.png, icon@2x.png – ikona pro Marketplace
 .github/workflows/ – validate (hacs/action), hassfest, tests (pytest, py_compile, node --check)
-hacs.json, README.md, CLAUDE.md
+hacs.json, README.md (anglicky, zobrazuje ho Marketplace), README.cs.md, CLAUDE.md
 ```
 
 Data pro graf bere panel ze standardních WS příkazů HA `recorder/statistics_during_period`

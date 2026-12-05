@@ -1,7 +1,8 @@
 """Stats Cleaner – delete recorder history and statistics for a time range.
 
-Adds the action ``stats_cleaner.delete_range``, a sidebar panel with a chart
-and a UI wizard (Settings → Devices & services → Stats Cleaner → Configure).
+Adds the actions ``stats_cleaner.delete_range`` and ``stats_cleaner.restore_backup``
+and a chart panel at /stats-cleaner (no sidebar item), linked from
+Settings → Devices & services → Stats Cleaner → Configure.
 """
 
 from __future__ import annotations

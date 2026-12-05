@@ -830,3 +830,34 @@ def test_restore_rejects_symlink_out_of_backup_dir(db):
     with pytest.raises(bk.BackupError, match="not found"):
         restore("link.jsonl.gz")
     assert snapshot(db) == before
+
+
+
+# --------------------------------------------------------------------------- Configure button
+
+def test_configure_button_links_to_the_panel():
+    flow_mod = ha_stubs.load_config_flow()
+    options = flow_mod.StatsCleanerConfigFlow.async_get_options_flow(None)
+    res = asyncio.run(options.async_step_init())
+    assert res["type"] == "abort" and res["reason"] == "open_panel"
+    assert res["description_placeholders"] == {"panel_url": "/stats-cleaner"}
+    form = asyncio.run(flow_mod.StatsCleanerConfigFlow().async_step_user())
+    assert form["description_placeholders"] == {"panel_url": "/stats-cleaner"}
+
+
+def test_translations_only_use_provided_placeholders():
+    """A missing placeholder makes HA show the raw text; every language must match."""
+    import re
+    provided = {
+        ("config", "step", "user", "description"): {"panel_url"},
+        ("options", "abort", "open_panel"): {"panel_url"},
+    }
+    base = ha_stubs.INTEGRATION_DIR
+    for f in [base / "strings.json", *sorted((base / "translations").glob("*.json"))]:
+        data = json.loads(f.read_text())
+        assert set(data["options"]) == {"abort"} and set(data["options"]["abort"]) == {"open_panel"}, f.name
+        for path, allowed in provided.items():
+            node = data
+            for k in path:
+                node = node[k]
+            assert set(re.findall(r"\{(\w+)\}", node)) == allowed, (f.name, path)

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Stats Cleaner",
-        "description": "Adds a chart panel (no sidebar item; open it from the wizard or at /stats-cleaner), a wizard (Configure button of this integration) and the actions stats_cleaner.delete_range and stats_cleaner.restore_backup for deleting history and statistics in a time range."
+        "description": "Adds a chart panel for deleting bad sensor data and restoring backups, and the actions stats_cleaner.delete_range and stats_cleaner.restore_backup. The panel has no sidebar item: open it with the Configure button of this integration or at [{panel_url}]({panel_url})."
       }
     },
     "abort": {
@@ -11,49 +11,8 @@
     }
   },
   "options": {
-    "step": {
-      "init": {
-        "title": "Delete data in a time range",
-        "description": "Choose sensors and a time range. Leave the thresholds empty to delete everything in the range, or fill them in to delete only values outside the valid range. The next step shows what would be deleted.\n\nPrefer picking the range with the mouse? Open the [chart panel]({panel_url}).\n\n{summary}",
-        "data": {
-          "entity_id": "Sensors",
-          "start_time": "From",
-          "end_time": "To",
-          "delete_above": "Delete values above",
-          "delete_below": "Delete values below",
-          "include_statistics": "Statistics",
-          "include_states": "History"
-        },
-        "data_description": {
-          "entity_id": "Sensors whose data should be deleted.",
-          "start_time": "Start of the range (inclusive).",
-          "end_time": "End of the range (exclusive).",
-          "delete_above": "Optional. Only values greater than this are deleted.",
-          "delete_below": "Optional. Only values lower than this are deleted.",
-          "include_statistics": "Delete short- and long-term statistics (graphs, min/max, energy).",
-          "include_states": "Delete state history (the last days kept by the recorder)."
-        }
-      },
-      "confirm": {
-        "title": "Confirm deletion",
-        "description": "**Period:** {period}  \n**Filter:** {filter}\n\nRows to delete (long-term statistics / short-term statistics / history) and the lowest and highest value in the period:\n\n{summary}\n\nThe deleted rows are saved to a backup file first (kept 30 days); you can restore it in the [Stats Cleaner panel]({panel_url}).",
-        "data": {
-          "confirm": "Yes, delete the data"
-        }
-      }
-    },
-    "error": {
-      "invalid_datetime": "Invalid date and time.",
-      "end_before_start": "The end must be later than the start.",
-      "nothing_selected": "Turn on statistics, history or both.",
-      "sum_statistic": "{entity} has sum statistics (energy, meter). Deleting hours would break the running sum, so the wizard does not allow it. Use Developer tools → Statistics → adjust.",
-      "recorder_error": "The recorder could not finish the task. Check the log.",
-      "thresholds_inverted": "\"Delete values below\" must be lower than \"Delete values above\", otherwise everything in the period would be deleted.",
-      "nothing_found": "Nothing to delete in this period with these settings.",
-      "not_confirmed": "Tick the confirmation to delete the data."
-    },
     "abort": {
-      "done": "Done. Deleted rows (long-term statistics / short-term statistics / history):\n\n{summary}\n\nBackup of the deleted rows: `{backup}` (kept 30 days). Restore it in the [Stats Cleaner panel]({panel_url}) or with the action stats_cleaner.restore_backup."
+      "open_panel": "Stats Cleaner is used from the chart panel: **[open the chart panel]({panel_url})**.\n\nThere you pick a sensor, select the range in the chart, preview and delete the data, and restore backups of deleted data. The panel is also at {panel_url} (e.g. as a bookmark or a dashboard button with the action Navigate)."
     }
   },
   "services": {

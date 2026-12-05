@@ -1,4 +1,4 @@
-"""Deletion and restore logic shared by the actions, the panel and the UI wizard.
+"""Deletion and restore logic shared by the actions and the panel.
 
 The work runs as a task on the recorder thread (like the core purge and
 clear_statistics), so it does not race with the recorder's own writes and works

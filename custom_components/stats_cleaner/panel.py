@@ -24,7 +24,7 @@ from .const import DOMAIN, PANEL_URL_PATH
 
 STATIC_URL = f"/{DOMAIN}_static"
 WEBCOMPONENT = "stats-cleaner-panel"
-VERSION = "0.4.1"
+VERSION = "0.5.0"
 
 
 async def async_setup_static_and_ws(hass: HomeAssistant) -> None:
@@ -41,7 +41,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
     """Register the chart panel at /stats-cleaner (admins only).
 
     It is meant for occasional use, so it gets no sidebar item: without a
-    sidebar title the frontend does not list it. The wizard links to it.
+    sidebar title the frontend does not list it. The Configure button links to it.
     """
     await panel_custom.async_register_panel(
         hass,

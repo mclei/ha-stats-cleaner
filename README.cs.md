@@ -31,7 +31,7 @@ Potom jdi do *Nastavení → Zařízení a služby → Přidat integraci → Sta
 
 Panel s grafem je pro občasné použití, proto nemá položku v postranním menu. Otevřeš ho:
 
-- z průvodce: *Nastavení → Zařízení a služby → Stats Cleaner → Konfigurovat* → odkaz *panel s grafem*,
+- z integrace: *Nastavení → Zařízení a služby → Stats Cleaner → Konfigurovat* → *otevřít panel s grafem*,
 - přímo na adrese `/stats-cleaner`, např. `http://homeassistant.local:8123/stats-cleaner`,
 - nebo si dej na dashboard tlačítko s akcí *Navigovat* na `/stats-cleaner`.
 
@@ -48,20 +48,8 @@ Otevřít ho můžou jen administrátoři.
 6. Karta **Zálohy smazaných dat** ukazuje zálohy. *Náhled obnovy* spočítá, co by se vrátilo,
    *Obnovit…* data po potvrzení vrátí.
 
-Součtové statistiky (energie, měřáky) panel mazat nedovolí.
-
-## Průvodce v nastavení
-
-*Nastavení → Zařízení a služby → Stats Cleaner → Konfigurovat* (ozubené kolečko) otevře průvodce bez grafu:
-
-1. **Výběr:** Vybereš senzory, období (Od/Do) a případně meze *Smazat hodnoty nad/pod*. Bez mezí se smaže vše v období.
-2. **Náhled:** Pro každý senzor uvidíš počet řádků ke smazání a nejnižší a nejvyšší hodnotu v období,
-   takže hned poznáš, kde jsou nesmysly. Když se nic nenajde, zůstaneš v prvním kroku a uvidíš rozsah hodnot,
-   podle kterého můžeš meze upravit.
-3. **Potvrzení:** Zaškrtneš *Ano, smazat data* a data se smažou. Na konci se zobrazí, kolik řádků se smazalo,
-   a název zálohy.
-
-Průvodce nedovolí mazat součtové statistiky (energie, měřáky). To jde jen přes akci s `allow_sum: true`.
+Součtové statistiky (energie, měřáky) panel mazat nedovolí. To jde jen přes akci s `allow_sum: true`.
+Víc senzorů najednou smažeš akcí.
 
 ## Použití jako akce (automatizace, skripty)
 

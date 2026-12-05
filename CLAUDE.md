@@ -2,7 +2,7 @@
 
 Custom integrace pro Home Assistant (doména `stats_cleaner`). Maže historii stavů a krátkodobé i dlouhodobé
 statistiky vybraného senzoru za časový úsek, volitelně jen hodnoty mimo platný rozsah. UI tvoří panel s grafem
-(`/stats-cleaner`, bez položky v postranním menu, odkaz z průvodce) a průvodce v nastavení, k tomu akce `stats_cleaner.delete_range`. Smazané řádky se před commitem
+(`/stats-cleaner`, bez položky v postranním menu, odkaz z tlačítka Konfigurovat u integrace), k tomu akce `stats_cleaner.delete_range`. Smazané řádky se před commitem
 uloží do zálohy (30 dní), obnova v panelu nebo akcí `stats_cleaner.restore_backup`.
 
 **Celé zadání, závazná sémantika mazání, stav ověření a otevřené úkoly jsou v [docs/ZADANI.md](docs/ZADANI.md).
@@ -30,7 +30,7 @@ node --check custom_components/stats_cleaner/www/stats-cleaner-panel.js
 - Ostré smazání nesmí doběhnout bez zálohy: mazané řádky se zapíšou do souboru (`backup.py`) před commitem,
   selhání zápisu = rollback. Záloha musí obsahovat přesně smazané řádky (docs/ZADANI.md §3.1).
 - Obnova vkládá jen chybějící řádky, nic nepřepisuje a nemaže. Každá změna obnovy musí mít test, který porovná celou DB.
-- Součtové statistiky (`has_sum`) se odmítnou bez `allow_sum`. Panel a průvodce `allow_sum` nenabízejí.
+- Součtové statistiky (`has_sum`) se odmítnou bez `allow_sum`. Panel `allow_sum` nenabízí.
 - Panel, WS příkazy ani akce (`delete_range`, `restore_backup`) nesmí být dostupné ne-administrátorům.
 - Panel zůstává čistý JS bez build kroku a bez externích závislostí, aby šel instalovat přes Marketplace (dříve HACS) tak, jak je.
 - Při změně verze aktualizovat `manifest.json` `version` a `VERSION` v `panel.py` (cache-busting URL panelu).
@@ -39,7 +39,7 @@ node --check custom_components/stats_cleaner/www/stats-cleaner-panel.js
 - `cleaner.py` – logika mazání a obnovy (jediné místo s SQL).
 - `backup.py` – soubory záloh: zápis, čtení, výpis, retence (bez SQL).
 - `panel.py` – registrace panelu a WS `stats_cleaner/run`, `stats_cleaner/backups`, `stats_cleaner/restore`.
-- `config_flow.py` – config flow a průvodce (options flow).
+- `config_flow.py` – config flow; options flow (Konfigurovat) jen odkazuje na panel.
 - `__init__.py` – akce `delete_range` a `restore_backup`, denní úklid záloh, napojení setupu.
 - `www/stats-cleaner-panel.js` – panel (canvas graf, výběr, meze, náhled, smazání).
 - `tests/ha_stubs.py` – náhrada HA a mini SQLAlchemy pro testy. Při použití nového konstruktu SQLAlchemy v `cleaner.py` ho sem doplň.

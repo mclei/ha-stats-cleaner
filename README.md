@@ -38,7 +38,7 @@ Then go to *Settings → Devices & services → Add integration → Stats Cleane
 
 The chart panel is meant for occasional use, so it has no sidebar item. Open it:
 
-- from the wizard: *Settings → Devices & services → Stats Cleaner → Configure* → link *chart panel*,
+- from the integration: *Settings → Devices & services → Stats Cleaner → Configure* → *open the chart panel*,
 - directly at `/stats-cleaner`, e.g. `http://homeassistant.local:8123/stats-cleaner`,
 - or put a button on a dashboard with the action *Navigate* to `/stats-cleaner`.
 
@@ -55,21 +55,8 @@ Only administrators can open it.
 6. The **Backups of deleted data** card lists the backups. *Preview restore* counts what would come back,
    *Restore…* puts it back after a confirmation.
 
-The panel does not allow deleting sum statistics (energy, meters).
-
-## Wizard in the settings
-
-*Settings → Devices & services → Stats Cleaner → Configure* (gear icon) opens a wizard without a chart:
-
-1. **Selection:** Choose sensors, the period (start/end) and optionally the thresholds *Delete values above / below*.
-   Without thresholds everything in the period is deleted.
-2. **Preview:** For each sensor you see the number of rows to delete and the lowest and highest value in the period,
-   so you can spot the nonsense right away. If nothing matches, you stay in the first step and see the value range
-   to adjust the thresholds.
-3. **Confirmation:** Tick *Yes, delete the data* and the data is deleted. At the end you see how many rows were
-   deleted and the name of the backup.
-
-The wizard does not allow deleting sum statistics (energy, meters). Only the action can, with `allow_sum: true`.
+The panel does not allow deleting sum statistics (energy, meters). Only the action can, with `allow_sum: true`.
+To delete several sensors at once, use the action.
 
 ## Actions (automations, scripts)
 

@@ -510,6 +510,35 @@ def load_integration_init() -> types.ModuleType:
     return module
 
 
+def load_config_flow() -> types.ModuleType:
+    """Load the real config_flow.py with minimal ConfigFlow / OptionsFlow stand-ins."""
+    if "stats_cleaner.config_flow" in sys.modules:
+        return sys.modules["stats_cleaner.config_flow"]
+
+    class _Flow:
+        def __init_subclass__(cls, **kwargs):
+            super().__init_subclass__()
+
+        def async_show_form(self, **kw):
+            return {"type": "form", **kw}
+
+        def async_create_entry(self, **kw):
+            return {"type": "create_entry", **kw}
+
+        def async_abort(self, **kw):
+            return {"type": "abort", **kw}
+
+    ce = sys.modules.get("homeassistant.config_entries") or types.ModuleType("homeassistant.config_entries")
+    ce.ConfigEntry = getattr(ce, "ConfigEntry", object)
+    ce.ConfigFlow = type("ConfigFlow", (_Flow,), {})
+    ce.OptionsFlow = type("OptionsFlow", (_Flow,), {})
+    ce.ConfigFlowResult = dict
+    sys.modules["homeassistant.config_entries"] = ce
+    core = sys.modules["homeassistant.core"]
+    core.callback = getattr(core, "callback", lambda f: f)
+    return importlib.import_module("stats_cleaner.config_flow")
+
+
 class FakeHass:
     CONFIG_DIR = "."  # set per test to a temporary directory
 

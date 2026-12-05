@@ -20,7 +20,7 @@ Doména `stats_cleaner`. Integrace se nastavuje přes UI (config flow, `single_c
 ### 2.1 Panel s grafem (hlavní UI)
 - Adresa `/stats-cleaner`, jen pro administrátory (`require_admin`). Od 0.4.1 **bez položky v postranním menu**
   (registrace bez `sidebar_title` / `sidebar_icon`), protože jde o nástroj pro občasné použití. Otevírá se odkazem
-  z průvodce (krok 1, potvrzení i závěrečná zpráva), přímou adresou nebo tlačítkem na dashboardu (akce *Navigovat*).
+  z tlačítka *Konfigurovat* u integrace, přímou adresou nebo tlačítkem na dashboardu (akce *Navigovat*).
 - **Výběr senzoru:** našeptávač z entit s `state_class` nebo číselnou hodnotou s jednotkou. Poslední senzor si panel pamatuje v `localStorage`.
 - **Období zobrazení:** rychlé volby 24 h / 7 dní / 30 dní / 1 rok, ruční Od/Do, *Přiblížit na výběr*, *Oddálit*.
 - **Graf (canvas, bez externích knihoven):**
@@ -38,12 +38,10 @@ Doména `stats_cleaner`. Integrace se nastavuje přes UI (config flow, `single_c
 - Součtové statistiky (energie, měřáky) panel mazat nedovolí a zobrazí varování.
 - Barvy bere z motivu HA (CSS proměnné), funguje ve světlém i tmavém režimu a na mobilu, texty má česky i anglicky podle jazyka HA.
 
-### 2.2 Průvodce v nastavení (options flow)
-*Nastavení → Zařízení a služby → Stats Cleaner → Konfigurovat*:
-1. Senzory (víc najednou), Od/Do, meze, přepínače. Spustí se dry run. Když se nic nenajde, zůstane se v tomto kroku
-   a zobrazí se rozsah hodnot jako pomoc při volbě mezí.
-2. Náhled s počty a min/max a potvrzovací zaškrtávátko. Po potvrzení se data smažou a zobrazí se výsledek.
-- Součtové statistiky průvodce odmítne (chyba `sum_statistic`).
+### 2.2 Tlačítko Konfigurovat (options flow)
+*Nastavení → Zařízení a služby → Stats Cleaner → Konfigurovat* jen ukáže odkaz na panel s grafem (options flow
+skončí hned `abort` s odkazem). Integrace nemá co nastavovat. Dřívější dvoukrokový průvodce mazáním (do 0.4.1)
+byl odstraněn v 0.5.0: panel umí všechno, co uměl, a víc senzorů najednou smaže akce.
 
 ### 2.3 Akce `stats_cleaner.delete_range` (automatizace, skripty)
 Parametry: `entity_id` (seznam), `statistic_id` (externí statistiky `sensor:xyz`; je nutné aspoň jedno z těchto dvou),
@@ -76,7 +74,7 @@ Odpověď (`response_variable`) vrací počty řádků po statistikách a název
     `< NaN` by smazalo vše). Při zadání obou musí platit `below < above`, jinak by podmínka `> above OR < below`
     platila pro každou hodnotu. Obojí se odmítne chybou dřív, než se úloha předá recorderu.
 - **Součtové statistiky** (`has_sum`) se bez `allow_sum` odmítnou chybou `SumStatisticError`, a to dřív, než se cokoli smaže.
-  Smazání hodin by rozbilo průběžný součet. Panel ani průvodce `allow_sum` nenabízí.
+  Smazání hodin by rozbilo průběžný součet. Panel `allow_sum` nenabízí.
 - **dry_run** nic nemění a vrací stejné počty jako ostré smazání. Navíc vrací `range_min` a `range_max` (bez ohledu na meze).
 - **Externí statistiky** (`id` obsahuje `:`) nemají historii stavů, maže se jen ze statistik.
 
@@ -127,13 +125,13 @@ custom_components/stats_cleaner/
   __init__.py      – akce delete_range a restore_backup, denní úklid záloh, setup: statická cesta + WS, setup_entry: panel
   cleaner.py       – veškerá logika mazání a obnovy (async_delete_range, async_restore_backup, úlohy recorderu, SQL)
   backup.py        – soubory záloh: zápis, čtení, výpis, retence 30 dní (bez SQL)
-  config_flow.py   – config flow (jedna položka) + options flow průvodce
+  config_flow.py   – config flow (jedna položka) + options flow s odkazem na panel
   panel.py         – registrace panelu (panel_custom), statická cesta /stats_cleaner_static,
                      WS stats_cleaner/run, stats_cleaner/backups, stats_cleaner/restore
   www/stats-cleaner-panel.js – webová komponenta panelu (bez build kroku, bez závislostí)
   services.yaml, strings.json, translations/{en,cs}.json, icons.json, manifest.json, const.py
 tests/
-  test_cleaner.py  – 55 testů mazání, zálohy a obnovy, mezí, timeoutu a oprávnění akcí proti skutečné SQLite DB se schématem recorderu
+  test_cleaner.py  – 57 testů mazání, zálohy a obnovy, mezí, timeoutu, oprávnění akcí a odkazu z Konfigurovat proti skutečné SQLite DB se schématem recorderu
   ha_stubs.py      – náhrada HA (recorder fronta ve vlákně, session_scope, dt_util) a mini SQLAlchemy
   ui/              – test panelu v headless Chromiu proti napodobenému hass (mock.html, run_panel_demo.py)
 docs/ZADANI.md, docs/panel-preview.png (EN, README.md), docs/panel-nahled.png (CS, README.cs.md)
@@ -153,14 +151,13 @@ Data pro graf bere panel ze standardních WS příkazů HA `recorder/statistics_
 
 | Co | Stav |
 |---|---|
-| Logika mazání (`cleaner.py`) | ✅ 55 testů proti SQLite se schématem recorderu (cizí klíče zapnuté). Každý test porovná celou DB před a po. |
+| Logika mazání (`cleaner.py`) | ✅ 57 testů proti SQLite se schématem recorderu (cizí klíče zapnuté). Každý test porovná celou DB před a po. |
 | Záloha a obnova (0.4.0) | ✅ Záloha = přesně smazané řádky; smazat + obnovit = identická DB; dvojí obnova; obsazená ID a sloty; chybějící metadata a atributy; selhání zápisu zálohy i commitu; retence 30 dní; špatné názvy, cizí soubor a symlink; akce jen pro admina. Mutační test: všech 13 zanesených chyb testy zachytí. |
 | Oprávnění akce, meze, timeout | ✅ Testy pro ne-admina, neznámého uživatele, admina a automatizaci, `nan`/`inf`, obrácené meze, timeout před commitem a během něj. Mutační test: všech 6 zanesených chyb testy zachytí. |
 | Citlivost testů | ✅ Mutační test: 8 z 9 zanesených chyb testy zachytí. Nezachycený „dry run bez rollbacku“ nevadí, dry run dělá jen SELECTy. |
 | Panel (JS) | ✅ Headless Chrome proti napodobenému `hass`: načtení, výběr myší, meze, náhled, potvrzení, smazání, přiblížení, mobil, senzor energie, odmítnutí obrácených mezí bez volání WS, seznam záloh po smazání, náhled obnovy a obnova s potvrzením (2026-12-05). |
-| Pomocné funkce průvodce | ✅ Ověřené s náhradními moduly. |
 | Syntaxe Pythonu, JSON, YAML | ✅ |
-| **Běh ve skutečném HA** | ❌ **Neověřeno.** Registrace panelu, options flow v UI, akce ani WS příkaz zatím nebyly spuštěné ve skutečném HA. |
+| **Běh ve skutečném HA** | ❌ **Neověřeno.** Registrace panelu, odkaz z Konfigurovat, akce ani WS příkaz zatím nebyly spuštěné ve skutečném HA. |
 | **Interní API HA proti zdrojovým kódům** | ❌ **Neověřeno.** Psáno podle znalostí HA do poloviny roku 2026. |
 | **PostgreSQL / MariaDB** | ❌ Testy běží jen na SQLite. |
 | **Nezávislé review** | ✅ Fable 5.1 (2026-12-05). Opraveno: akce bez kontroly admina, `nan`/`inf` v mezích, obrácené meze, commit po timeoutu. Zbytek v §7. |
@@ -174,7 +171,6 @@ Ověřuje se tedy logika a podmínky, ne chování konkrétní verze SQLAlchemy 
    - Odmítnutí součtové statistiky se v HA zaloguje jako ERROR s tracebackem (`session_scope` loguje každou výjimku).
      Kontrolu `has_sum` udělat v samostatné read-only session před mazáním.
    - Když `states_manager.evict_purged_state_ids` v HA chybí, tiše se přeskočí. Raději odmítnout mazání stavů předem.
-   - Průvodce chytá jen `HomeAssistantError`; chyba DB skončí jako „Unknown error“.
    - Panel (`parseFloat`) a backend (`float()`) se liší u stavů jako `"12abc"`, `"1_000"`, `"inf"` (jen náhled v grafu).
    - `_delete_states` načte do Pythonu všechny stavy z úseku; u dlouhých úseků to blokuje recorder.
    - Testovací náhrada SQLAlchemy překládá `col == None` na `= NULL` (skutečná SQLAlchemy na `IS NULL`) a `session_scope`
@@ -185,7 +181,7 @@ Ověřuje se tedy logika a podmínky, ne chování konkrétní verze SQLAlchemy 
    - transakce: `session_scope`, rollback při dry run, příznak `commit_before`, předání výsledku mezi vlákny;
    - jestli recorder nemůže smazaná data znovu vytvořit nebo na ně navázat (stavy v paměti, `old_state_id` dalšího záznamu,
      kompilace statistik aktuální hodiny, krátkodobé → dlouhodobé, interní stav `states_manager`);
-   - časová pásma ve všech třech vstupech (akce, průvodce, WS/JS), včetně přechodu letního času a polí `datetime-local`;
+   - časová pásma v obou vstupech (akce, WS/JS), včetně přechodu letního času a polí `datetime-local`;
    - shoda červených teček v panelu s tím, co backend opravdu smaže.
 3. **Ověřit interní API proti zdrojovým kódům HA core** (`github.com/home-assistant/core`, `homeassistant/components/recorder/`):
    `recorder.tasks.RecorderTask` (dataclass, abstraktní `run(instance)`, `commit_before`), `Recorder.queue_task`,
@@ -193,7 +189,7 @@ Ověřuje se tedy logika a podmínky, ne chování konkrétní verze SQLAlchemy 
    argumenty `panel_custom.async_register_panel`, `frontend.async_remove_panel`, `http.StaticPathConfig`,
    pořadí dekorátorů `websocket_api`, `OptionsFlow` bez vlastního `__init__`. Zkontrolovat i nový sloupec `mean_type`
    ve `statistics_meta` (novější HA) a případný dopad na `has_mean`.
-4. **Vyzkoušet na skutečném HA** (nejlépe testovací instance nebo kopie DB): nastavení integrace, panel, průvodce,
+4. **Vyzkoušet na skutečném HA** (nejlépe testovací instance nebo kopie DB): nastavení integrace, odkaz z Konfigurovat, panel,
    akce s `dry_run`, pak ostré smazání na jednom senzoru a krátkém úseku. Ověřit, že recorder dál zapisuje bez chyb
    v logu (hlavně chyby cizího klíče u `old_state_id`).
 5. **Otestovat na PostgreSQL** (u MariaDB volitelně).
@@ -223,3 +219,5 @@ Ověřuje se tedy logika a podmínky, ne chování konkrétní verze SQLAlchemy 
    obnova v panelu a akcí `restore_backup`, retence 30 dní.
 9. Panel bez položky v postranním menu (2026-12-05, verze 0.4.1): nástroj je pro občasné použití, otevírá se
    odkazem z průvodce nebo adresou `/stats-cleaner`. Ve skutečném HA ověřit, že se v menu opravdu neukáže.
+10. Průvodce mazáním odstraněn (2026-12-05, verze 0.5.0): panel s grafem ho plně nahradil. Tlačítko *Konfigurovat*
+    jen odkazuje na panel. Ve skutečném HA ověřit, že se odkaz v okně zobrazí a funguje.
